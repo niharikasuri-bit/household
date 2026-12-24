@@ -914,7 +914,7 @@ function renderSheet(){
     const near=d<=25;
     const pri=!near?`<button class="btn pri" data-a="${S.peek!=null?'navswitch':'nav'}">${S.peek!=null?'Take me here instead':'Take me there'} · ${fmtD(d)}</button>`:h.st==='visited'?'':`<button class="btn pri" data-a="visit">${h.st==='revisit'?'Revisit':'Deliver Intervention'}</button>`;
     sheet.innerHTML=`${handle()}
-    <div class="dh"><div>${pill}${h.i===S.next?' <span class="pill p-t"><i></i>Next</span>':''}<h2>${esc(h.m[0].n)}</h2><p>Household head · ${hd.a} yrs · ${hd.g==='M'?'Male':hd.g==='O'?'Other':'Female'}</p><p>${h.id} · ${esc(h.addr)}</p>${h.flag?`<p class="flg">${I.warn}Location may be wrong: saved from the same spot as ${esc(h.flag)} a few minutes apart, so it was likely typed in later</p>`:''}</div><button class="ib" data-a="close" aria-label="Close household details">${I.x}</button></div>
+    <div class="dh"><div>${pill}${h.i===S.next?' <span class="pill p-t"><i></i>Next</span>':''}<h2>${esc(h.m[0].n)}</h2><p>Household head · ${hd.a} yrs · ${hd.g==='M'?'Male':hd.g==='O'?'Other':'Female'}</p>${h.flag?`<p class="flg">${I.warn}Location may be wrong: saved from the same spot as ${esc(h.flag)} a few minutes apart, so it was likely typed in later</p>`:''}</div><button class="ib" data-a="close" aria-label="Close household details">${I.x}</button></div>
     <div class="body">
       <div class="stats"><div><b>${h.m.length+(h.cnt?h.cnt.adults+h.cnt.older:0)}</b><span>Members</span></div><div><b>${u5(h)}</b><span>Eligible members</span></div><div><b class="lvd">${fmtD(d)}</b><span class="lvm">${mins(d)}</span></div></div>
       ${rest.length?`<h3>Other members (${rest.length})</h3>`:h.cnt&&(h.cnt.adults+h.cnt.older)?'':`<h3>No other members</h3>`}
