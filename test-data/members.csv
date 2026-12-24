@@ -1,0 +1,315 @@
+﻿household_id,head_of_household,member_name,relationship,age,gender,household_status,zone
+HH-1001,Jose Antonio,Jose Antonio,Household head,41,Male,To visit,Zone 1
+HH-1001,Jose Antonio,Maria Antonio,Spouse,36,Female,To visit,Zone 1
+HH-1001,Jose Antonio,Celeste Antonio,Child,9,Female,To visit,Zone 1
+HH-1001,Jose Antonio,Paulo Antonio,Child,3,Male,To visit,Zone 1
+HH-1002,Celestino Zimba,Celestino Zimba,Household head,38,Male,To visit,Zone 1
+HH-1002,Celestino Zimba,Felisberto Zimba,Child,13,Male,To visit,Zone 1
+HH-1003,Issa Antonio,Issa Antonio,Household head,24,Male,To visit,Zone 1
+HH-1003,Issa Antonio,Rosa Antonio,Spouse,26,Female,To visit,Zone 1
+HH-1003,Issa Antonio,Joana Antonio,Child,4,Female,To visit,Zone 1
+HH-1003,Issa Antonio,Antonio Antonio,Child,3,Male,To visit,Zone 1
+HH-1003,Issa Antonio,Americo Antonio,Child,3,Male,To visit,Zone 1
+HH-1004,Carlos Saide,Carlos Saide,Household head,49,Male,To visit,Zone 1
+HH-1004,Carlos Saide,Celeste Saide,Spouse,45,Female,To visit,Zone 1
+HH-1004,Carlos Saide,Maria Saide,Child,11,Female,To visit,Zone 1
+HH-1005,Rosa Muianga,Rosa Muianga,Household head,32,Female,Visited,Zone 1
+HH-1005,Rosa Muianga,Americo Muianga,Spouse,34,Male,Visited,Zone 1
+HH-1005,Rosa Muianga,Felisberto Muianga,Child,6,Male,Visited,Zone 1
+HH-1005,Rosa Muianga,Momade Muianga,Child,0,Male,Visited,Zone 1
+HH-1005,Rosa Muianga,Lucia Muianga,Child,9,Female,Visited,Zone 1
+HH-1005,Rosa Muianga,Rosa Muianga,Child,7,Female,Visited,Zone 1
+HH-1006,Alberto Sitoe,Alberto Sitoe,Household head,45,Male,To visit,Zone 1
+HH-1006,Alberto Sitoe,Sara Sitoe,Spouse,48,Female,To visit,Zone 1
+HH-1006,Alberto Sitoe,Abdul Sitoe,Child,10,Male,To visit,Zone 1
+HH-1007,Antonio Assane,Antonio Assane,Household head,32,Male,Revisit,Zone 1
+HH-1007,Antonio Assane,Fatima Assane,Spouse,31,Female,Revisit,Zone 1
+HH-1007,Antonio Assane,Abdul Assane,Child,14,Male,Revisit,Zone 1
+HH-1008,Jose Bila,Jose Bila,Household head,27,Male,To visit,Zone 1
+HH-1008,Jose Bila,Amina Bila,Spouse,23,Female,To visit,Zone 1
+HH-1009,Sara Chale,Sara Chale,Household head,28,Female,Revisit,Zone 1
+HH-1009,Sara Chale,Momade Chale,Spouse,28,Male,Revisit,Zone 1
+HH-1010,Momade Tembe,Momade Tembe,Household head,35,Male,To visit,Zone 1
+HH-1010,Momade Tembe,Luisa Tembe,Spouse,33,Female,To visit,Zone 1
+HH-1010,Momade Tembe,Teresa Tembe,Child,12,Female,To visit,Zone 1
+HH-1011,Celeste Langa,Celeste Langa,Household head,48,Female,To visit,Zone 1
+HH-1011,Celeste Langa,Rosa Langa,Child,13,Female,To visit,Zone 1
+HH-1012,Rosa Cumbe,Rosa Cumbe,Household head,50,Female,To visit,Zone 1
+HH-1012,Rosa Cumbe,Paulo Cumbe,Spouse,52,Male,To visit,Zone 1
+HH-1012,Rosa Cumbe,Carlos Cumbe,Child,6,Male,To visit,Zone 1
+HH-1012,Rosa Cumbe,Ernesto Cumbe,Child,9,Male,To visit,Zone 1
+HH-1012,Rosa Cumbe,Momade Cumbe,Child,6,Male,To visit,Zone 1
+HH-1013,Esperanca Machava,Esperanca Machava,Household head,34,Female,To visit,Zone 1
+HH-1013,Esperanca Machava,Fatima Machava,Child,2,Female,To visit,Zone 1
+HH-1013,Esperanca Machava,Felismina Machava,Child,1,Female,To visit,Zone 1
+HH-1014,Celestino Bila,Celestino Bila,Household head,45,Male,To visit,Zone 1
+HH-1014,Celestino Bila,Fernando Bila,Child,2,Male,To visit,Zone 1
+HH-1014,Celestino Bila,Armando Bila,Child,8,Male,To visit,Zone 1
+HH-1014,Celestino Bila,Abdul Bila,Child,17,Male,To visit,Zone 1
+HH-1014,Celestino Bila,Joao Bila,Parent,65,Male,To visit,Zone 1
+HH-1014,Celestino Bila,Felismina Bila,Child,4,Female,To visit,Zone 1
+HH-1014,Celestino Bila,Joana Bila,Child,11,Female,To visit,Zone 1
+HH-1014,Celestino Bila,Graca Bila,Child,9,Female,To visit,Zone 1
+HH-1015,Isabel Chale,Isabel Chale,Household head,43,Female,Visited,Zone 1
+HH-1015,Isabel Chale,Fernando Chale,Spouse,40,Male,Visited,Zone 1
+HH-1016,Issa Muianga,Issa Muianga,Household head,49,Male,To visit,Zone 1
+HH-1016,Issa Muianga,Rosa Muianga,Spouse,45,Female,To visit,Zone 1
+HH-1016,Issa Muianga,Sara Muianga,Child,15,Female,To visit,Zone 1
+HH-1017,Ana Antonio,Ana Antonio,Household head,50,Female,To visit,Zone 1
+HH-1017,Ana Antonio,Carlos Antonio,Spouse,51,Male,To visit,Zone 1
+HH-1018,Carlos Mussa,Carlos Mussa,Household head,51,Male,To visit,Zone 1
+HH-1018,Carlos Mussa,Amina Mussa,Spouse,46,Female,To visit,Zone 1
+HH-1019,Joao Mussa,Joao Mussa,Household head,22,Male,Visited,Zone 1
+HH-1019,Joao Mussa,Isabel Mussa,Spouse,18,Female,Visited,Zone 1
+HH-1019,Joao Mussa,Ines Mussa,Child,3,Female,Visited,Zone 1
+HH-1020,Joao Cossa,Joao Cossa,Household head,54,Male,Visited,Zone 1
+HH-1020,Joao Cossa,Rosa Cossa,Spouse,52,Female,Visited,Zone 1
+HH-1020,Joao Cossa,Ines Cossa,Child,10,Female,Visited,Zone 1
+HH-1020,Joao Cossa,Abdul Cossa,Parent,75,Male,Visited,Zone 1
+HH-1020,Joao Cossa,Luis Cossa,Child,15,Male,Visited,Zone 1
+HH-1020,Joao Cossa,Rachide Cossa,Child,14,Male,Visited,Zone 1
+HH-1021,Fatima Langa,Fatima Langa,Household head,58,Female,To visit,Zone 1
+HH-1021,Fatima Langa,Abdul Langa,Spouse,57,Male,To visit,Zone 1
+HH-1021,Fatima Langa,Albertina Langa,Child,7,Female,To visit,Zone 1
+HH-1021,Fatima Langa,Antonio Langa,Child,14,Male,To visit,Zone 1
+HH-1022,Jose Mussa,Jose Mussa,Household head,40,Male,To visit,Zone 1
+HH-1022,Jose Mussa,Albertina Mussa,Child,7,Female,To visit,Zone 1
+HH-1023,Marta Chale,Marta Chale,Household head,57,Female,Revisit,Zone 1
+HH-1023,Marta Chale,Joao Chale,Child,10,Male,Revisit,Zone 1
+HH-1023,Marta Chale,Esperanca Chale,Child,8,Female,Revisit,Zone 1
+HH-1024,Celeste Bila,Celeste Bila,Household head,53,Female,To visit,Zone 1
+HH-1024,Celeste Bila,Fatima Bila,Child,7,Female,To visit,Zone 1
+HH-1024,Celeste Bila,Ines Bila,Child,4,Female,To visit,Zone 1
+HH-1024,Celeste Bila,Rosa Bila,Child,5,Female,To visit,Zone 1
+HH-1024,Celeste Bila,Albertina Bila,Child,4,Female,To visit,Zone 1
+HH-1025,Zacarias Saide,Zacarias Saide,Household head,24,Male,To visit,Zone 1
+HH-1025,Zacarias Saide,Maria Saide,Spouse,20,Female,To visit,Zone 1
+HH-1026,Carlos Sitoe,Carlos Sitoe,Household head,32,Male,To visit,Zone 1
+HH-1026,Carlos Sitoe,Joana Sitoe,Spouse,27,Female,To visit,Zone 1
+HH-1026,Carlos Sitoe,Graca Sitoe,Child,10,Female,To visit,Zone 1
+HH-1027,Zacarias Zimba,Zacarias Zimba,Household head,50,Male,To visit,Zone 1
+HH-1027,Zacarias Zimba,Amina Zimba,Spouse,50,Female,To visit,Zone 1
+HH-1028,Joao Momade,Joao Momade,Household head,32,Male,To visit,Zone 1
+HH-1028,Joao Momade,Graca Momade,Spouse,28,Female,To visit,Zone 1
+HH-1028,Joao Momade,Ines Momade,Child,2,Female,To visit,Zone 1
+HH-1028,Joao Momade,Marta Momade,Child,13,Female,To visit,Zone 1
+HH-1028,Joao Momade,Ernesto Momade,Child,2,Male,To visit,Zone 1
+HH-1028,Joao Momade,Alberto Momade,Child,8,Male,To visit,Zone 1
+HH-1028,Joao Momade,Amina Momade,Child,9,Female,To visit,Zone 1
+HH-1029,Fatima Nhantumbo,Fatima Nhantumbo,Household head,55,Female,To visit,Zone 1
+HH-1029,Fatima Nhantumbo,Domingos Nhantumbo,Spouse,51,Male,To visit,Zone 1
+HH-1029,Fatima Nhantumbo,Celestino Nhantumbo,Child,14,Male,To visit,Zone 1
+HH-1029,Fatima Nhantumbo,Isabel Nhantumbo,Child,15,Female,To visit,Zone 1
+HH-1030,Zacarias Abacar,Zacarias Abacar,Household head,44,Male,To visit,Zone 1
+HH-1030,Zacarias Abacar,Amina Abacar,Child,16,Female,To visit,Zone 1
+HH-1031,Domingos Mabunda,Domingos Mabunda,Household head,61,Male,Visited,Zone 1
+HH-1031,Domingos Mabunda,Rabia Mabunda,Spouse,59,Female,Visited,Zone 1
+HH-1031,Domingos Mabunda,Felismina Mabunda,Parent,81,Female,Visited,Zone 1
+HH-1032,Jose Mabunda,Jose Mabunda,Household head,58,Male,To visit,Zone 1
+HH-1032,Jose Mabunda,Joana Mabunda,Spouse,60,Female,To visit,Zone 1
+HH-1032,Jose Mabunda,Celestino Mabunda,Child,16,Male,To visit,Zone 1
+HH-1032,Jose Mabunda,Felisberto Mabunda,Parent,79,Male,To visit,Zone 1
+HH-1032,Jose Mabunda,Ines Mabunda,Child,12,Female,To visit,Zone 1
+HH-1032,Jose Mabunda,Jose Mabunda,Child,8,Male,To visit,Zone 1
+HH-1032,Jose Mabunda,Isabel Mabunda,Child,8,Female,To visit,Zone 1
+HH-1032,Jose Mabunda,Albertina Mabunda,Child,6,Female,To visit,Zone 1
+HH-1033,Joao Machava,Joao Machava,Household head,46,Male,Visited,Zone 1
+HH-1033,Joao Machava,Celeste Machava,Child,11,Female,Visited,Zone 1
+HH-1033,Joao Machava,Manuel Machava,Child,1,Male,Visited,Zone 1
+HH-1033,Joao Machava,Fernando Machava,Child,17,Male,Visited,Zone 1
+HH-1033,Joao Machava,Lucia Machava,Child,3,Female,Visited,Zone 1
+HH-1033,Joao Machava,Alberto Machava,Child,10,Male,Visited,Zone 1
+HH-1034,Celestino Tembe,Celestino Tembe,Household head,32,Male,Visited,Zone 1
+HH-1034,Celestino Tembe,Rabia Tembe,Spouse,28,Female,Visited,Zone 1
+HH-1034,Celestino Tembe,Rabia Tembe,Child,8,Female,Visited,Zone 1
+HH-1034,Celestino Tembe,Rosa Tembe,Child,0,Female,Visited,Zone 1
+HH-1034,Celestino Tembe,Ines Tembe,Child,6,Female,Visited,Zone 1
+HH-1034,Celestino Tembe,Ernesto Tembe,Child,4,Male,Visited,Zone 1
+HH-1034,Celestino Tembe,Zainabo Tembe,Child,11,Female,Visited,Zone 1
+HH-1035,Jose Cossa,Jose Cossa,Household head,42,Male,To visit,Zone 2
+HH-1035,Jose Cossa,Felisberto Cossa,Child,15,Male,To visit,Zone 2
+HH-1036,Paulo Saide,Paulo Saide,Household head,48,Male,Visited,Zone 2
+HH-1036,Paulo Saide,Sara Saide,Spouse,50,Female,Visited,Zone 2
+HH-1036,Paulo Saide,Graca Saide,Child,8,Female,Visited,Zone 2
+HH-1037,Antonio Machava,Antonio Machava,Household head,52,Male,Visited,Zone 2
+HH-1037,Antonio Machava,Sara Machava,Spouse,49,Female,Visited,Zone 2
+HH-1037,Antonio Machava,Fernando Machava,Child,3,Male,Visited,Zone 2
+HH-1037,Antonio Machava,Felismina Machava,Parent,72,Female,Visited,Zone 2
+HH-1037,Antonio Machava,Celeste Machava,Child,10,Female,Visited,Zone 2
+HH-1037,Antonio Machava,Zainabo Machava,Child,9,Female,Visited,Zone 2
+HH-1038,Antonio Assane,Antonio Assane,Household head,37,Male,Visited,Zone 2
+HH-1038,Antonio Assane,Graca Assane,Spouse,35,Female,Visited,Zone 2
+HH-1038,Antonio Assane,Isabel Assane,Child,4,Female,Visited,Zone 2
+HH-1038,Antonio Assane,Esperanca Assane,Child,2,Female,Visited,Zone 2
+HH-1039,Sara Ussene,Sara Ussene,Household head,27,Female,To visit,Zone 2
+HH-1039,Sara Ussene,Jose Ussene,Spouse,25,Male,To visit,Zone 2
+HH-1039,Sara Ussene,Ernesto Ussene,Child,6,Male,To visit,Zone 2
+HH-1040,Felismina Cossa,Felismina Cossa,Household head,24,Female,To visit,Zone 2
+HH-1041,Americo Zimba,Americo Zimba,Household head,56,Male,To visit,Zone 2
+HH-1041,Americo Zimba,Ana Zimba,Spouse,57,Female,To visit,Zone 2
+HH-1042,Zacarias Zimba,Zacarias Zimba,Household head,24,Male,To visit,Zone 2
+HH-1042,Zacarias Zimba,Graca Zimba,Spouse,25,Female,To visit,Zone 2
+HH-1043,Teresa Cumbe,Teresa Cumbe,Household head,40,Female,Visited,Zone 2
+HH-1043,Teresa Cumbe,Paulo Cumbe,Spouse,34,Male,Visited,Zone 2
+HH-1044,Felismina Cumbe,Felismina Cumbe,Household head,37,Female,To visit,Zone 2
+HH-1044,Felismina Cumbe,Domingos Cumbe,Spouse,32,Male,To visit,Zone 2
+HH-1045,Americo Momade,Americo Momade,Household head,58,Male,To visit,Zone 2
+HH-1045,Americo Momade,Albertina Momade,Spouse,57,Female,To visit,Zone 2
+HH-1045,Americo Momade,Ernesto Momade,Child,11,Male,To visit,Zone 2
+HH-1045,Americo Momade,Teresa Momade,Child,10,Female,To visit,Zone 2
+HH-1046,Celestino Zimba,Celestino Zimba,Household head,57,Male,To visit,Zone 2
+HH-1046,Celestino Zimba,Teresa Zimba,Spouse,53,Female,To visit,Zone 2
+HH-1047,Fatima Chale,Fatima Chale,Household head,49,Female,To visit,Zone 2
+HH-1048,Issa Daudo,Issa Daudo,Household head,23,Male,To visit,Zone 2
+HH-1048,Issa Daudo,Amina Daudo,Spouse,18,Female,To visit,Zone 2
+HH-1049,Zainabo Bila,Zainabo Bila,Household head,28,Female,To visit,Zone 2
+HH-1049,Zainabo Bila,Fernando Bila,Spouse,22,Male,To visit,Zone 2
+HH-1049,Zainabo Bila,Fernando Bila,Child,10,Male,To visit,Zone 2
+HH-1050,Manuel Zimba,Manuel Zimba,Household head,23,Male,Visited,Zone 2
+HH-1051,Rachide Cossa,Rachide Cossa,Household head,27,Male,To visit,Zone 2
+HH-1051,Rachide Cossa,Teresa Cossa,Spouse,26,Female,To visit,Zone 2
+HH-1051,Rachide Cossa,Fatima Cossa,Child,5,Female,To visit,Zone 2
+HH-1052,Ernesto Momade,Ernesto Momade,Household head,52,Male,Visited,Zone 2
+HH-1052,Ernesto Momade,Maria Momade,Spouse,54,Female,Visited,Zone 2
+HH-1052,Ernesto Momade,Zainabo Momade,Child,13,Female,Visited,Zone 2
+HH-1052,Ernesto Momade,Rachide Momade,Child,15,Male,Visited,Zone 2
+HH-1053,Fatima Abacar,Fatima Abacar,Household head,46,Female,To visit,Zone 3
+HH-1053,Fatima Abacar,Joao Abacar,Spouse,45,Male,To visit,Zone 3
+HH-1054,Teresa Muianga,Teresa Muianga,Household head,56,Female,Visited,Zone 3
+HH-1054,Teresa Muianga,Ernesto Muianga,Child,16,Male,Visited,Zone 3
+HH-1055,Rabia Momade,Rabia Momade,Household head,46,Female,Revisit,Zone 3
+HH-1055,Rabia Momade,Momade Momade,Spouse,45,Male,Revisit,Zone 3
+HH-1056,Paulo Sitoe,Paulo Sitoe,Household head,63,Male,Visited,Zone 3
+HH-1056,Paulo Sitoe,Joana Sitoe,Spouse,58,Female,Visited,Zone 3
+HH-1057,Fernando Muianga,Fernando Muianga,Household head,37,Male,Visited,Zone 3
+HH-1057,Fernando Muianga,Luisa Muianga,Spouse,31,Female,Visited,Zone 3
+HH-1058,Carlos Tembe,Carlos Tembe,Household head,23,Male,To visit,Zone 3
+HH-1058,Carlos Tembe,Zainabo Tembe,Spouse,18,Female,To visit,Zone 3
+HH-1058,Carlos Tembe,Albertina Tembe,Child,5,Female,To visit,Zone 3
+HH-1058,Carlos Tembe,Felismina Tembe,Child,2,Female,To visit,Zone 3
+HH-1059,Luis Mabunda,Luis Mabunda,Household head,38,Male,To visit,Zone 3
+HH-1059,Luis Mabunda,Amina Mabunda,Spouse,34,Female,To visit,Zone 3
+HH-1060,Celestino Zimba,Celestino Zimba,Household head,49,Male,Revisit,Zone 3
+HH-1060,Celestino Zimba,Felismina Zimba,Spouse,43,Female,Revisit,Zone 3
+HH-1061,Paulo Assane,Paulo Assane,Household head,37,Male,To visit,Zone 3
+HH-1061,Paulo Assane,Rosa Assane,Spouse,33,Female,To visit,Zone 3
+HH-1061,Paulo Assane,Joana Assane,Child,15,Female,To visit,Zone 3
+HH-1061,Paulo Assane,Celeste Assane,Child,14,Female,To visit,Zone 3
+HH-1061,Paulo Assane,Graca Assane,Child,0,Female,To visit,Zone 3
+HH-1062,Celestino Tembe,Celestino Tembe,Household head,39,Male,Revisit,Zone 3
+HH-1062,Celestino Tembe,Isabel Tembe,Spouse,33,Female,Revisit,Zone 3
+HH-1062,Celestino Tembe,Rabia Tembe,Child,9,Female,Revisit,Zone 3
+HH-1063,Felismina Bila,Felismina Bila,Household head,66,Female,To visit,Zone 3
+HH-1064,Armando Bila,Armando Bila,Household head,36,Male,Visited,Zone 3
+HH-1064,Armando Bila,Marta Bila,Spouse,32,Female,Visited,Zone 3
+HH-1064,Armando Bila,Fatima Bila,Child,15,Female,Visited,Zone 3
+HH-1064,Armando Bila,Celeste Bila,Child,13,Female,Visited,Zone 3
+HH-1064,Armando Bila,Momade Bila,Child,11,Male,Visited,Zone 3
+HH-1065,Luis Chale,Luis Chale,Household head,49,Male,Revisit,Zone 3
+HH-1065,Luis Chale,Amina Chale,Spouse,46,Female,Revisit,Zone 3
+HH-1066,Antonio Mussa,Antonio Mussa,Household head,62,Male,To visit,Zone 3
+HH-1066,Antonio Mussa,Amina Mussa,Spouse,64,Female,To visit,Zone 3
+HH-1067,Lucia Saide,Lucia Saide,Household head,42,Female,Visited,Zone 3
+HH-1067,Lucia Saide,Alberto Saide,Spouse,40,Male,Visited,Zone 3
+HH-1067,Lucia Saide,Americo Saide,Child,0,Male,Visited,Zone 3
+HH-1067,Lucia Saide,Paulo Saide,Child,15,Male,Visited,Zone 3
+HH-1067,Lucia Saide,Esperanca Saide,Child,15,Female,Visited,Zone 3
+HH-1068,Luis Machava,Luis Machava,Household head,33,Male,To visit,Zone 3
+HH-1068,Luis Machava,Maria Machava,Spouse,35,Female,To visit,Zone 3
+HH-1068,Luis Machava,Teresa Machava,Child,10,Female,To visit,Zone 3
+HH-1069,Felismina Abacar,Felismina Abacar,Household head,41,Female,Revisit,Zone 3
+HH-1069,Felismina Abacar,Ernesto Abacar,Spouse,44,Male,Revisit,Zone 3
+HH-1070,Fatima Antonio,Fatima Antonio,Household head,62,Female,To visit,Zone 3
+HH-1070,Fatima Antonio,Antonio Antonio,Spouse,62,Male,To visit,Zone 3
+HH-1071,Graca Ussene,Graca Ussene,Household head,55,Female,To visit,Zone 4
+HH-1072,Ernesto Momade,Ernesto Momade,Household head,37,Male,Visited,Zone 4
+HH-1072,Ernesto Momade,Zainabo Momade,Spouse,32,Female,Visited,Zone 4
+HH-1073,Luisa Nhantumbo,Luisa Nhantumbo,Household head,55,Female,Visited,Zone 4
+HH-1073,Luisa Nhantumbo,Rachide Nhantumbo,Spouse,51,Male,Visited,Zone 4
+HH-1073,Luisa Nhantumbo,Luis Nhantumbo,Child,2,Male,Visited,Zone 4
+HH-1073,Luisa Nhantumbo,Felismina Nhantumbo,Child,7,Female,Visited,Zone 4
+HH-1073,Luisa Nhantumbo,Marta Nhantumbo,Child,14,Female,Visited,Zone 4
+HH-1073,Luisa Nhantumbo,Albertina Nhantumbo,Child,4,Female,Visited,Zone 4
+HH-1073,Luisa Nhantumbo,Sara Nhantumbo,Parent,82,Female,Visited,Zone 4
+HH-1074,Joana Bila,Joana Bila,Household head,63,Female,To visit,Zone 4
+HH-1074,Joana Bila,Carlos Bila,Spouse,62,Male,To visit,Zone 4
+HH-1074,Joana Bila,Rachide Bila,Parent,81,Male,To visit,Zone 4
+HH-1074,Joana Bila,Felisberto Bila,Child,17,Male,To visit,Zone 4
+HH-1075,Carlos Langa,Carlos Langa,Household head,42,Male,To visit,Zone 4
+HH-1076,Abdul Tembe,Abdul Tembe,Household head,44,Male,Revisit,Zone 4
+HH-1076,Abdul Tembe,Maria Tembe,Spouse,47,Female,Revisit,Zone 4
+HH-1077,Americo Antonio,Americo Antonio,Household head,42,Male,Visited,Zone 4
+HH-1077,Americo Antonio,Sara Antonio,Child,8,Female,Visited,Zone 4
+HH-1078,Armando Assane,Armando Assane,Household head,38,Male,To visit,Zone 4
+HH-1078,Armando Assane,Sara Assane,Spouse,37,Female,To visit,Zone 4
+HH-1078,Armando Assane,Ana Assane,Child,9,Female,To visit,Zone 4
+HH-1078,Armando Assane,Joana Assane,Child,11,Female,To visit,Zone 4
+HH-1079,Esperanca Mussa,Esperanca Mussa,Household head,23,Female,To visit,Zone 4
+HH-1079,Esperanca Mussa,Momade Mussa,Child,2,Male,To visit,Zone 4
+HH-1079,Esperanca Mussa,Celeste Mussa,Child,2,Female,To visit,Zone 4
+HH-1080,Paulo Mussa,Paulo Mussa,Household head,22,Male,Revisit,Zone 4
+HH-1080,Paulo Mussa,Rosa Mussa,Spouse,21,Female,Revisit,Zone 4
+HH-1081,Ernesto Langa,Ernesto Langa,Household head,30,Male,To visit,Zone 4
+HH-1081,Ernesto Langa,Isabel Langa,Spouse,33,Female,To visit,Zone 4
+HH-1081,Ernesto Langa,Ana Langa,Child,4,Female,To visit,Zone 4
+HH-1081,Ernesto Langa,Teresa Langa,Child,7,Female,To visit,Zone 4
+HH-1081,Ernesto Langa,Ines Langa,Child,1,Female,To visit,Zone 4
+HH-1082,Momade Muianga,Momade Muianga,Household head,38,Male,To visit,Zone 4
+HH-1082,Momade Muianga,Rabia Muianga,Spouse,37,Female,To visit,Zone 4
+HH-1082,Momade Muianga,Ana Muianga,Child,0,Female,To visit,Zone 4
+HH-1082,Momade Muianga,Marta Muianga,Child,14,Female,To visit,Zone 4
+HH-1083,Domingos Tembe,Domingos Tembe,Household head,62,Male,Visited,Zone 4
+HH-1083,Domingos Tembe,Rabia Tembe,Child,1,Female,Visited,Zone 4
+HH-1083,Domingos Tembe,Luis Tembe,Child,9,Male,Visited,Zone 4
+HH-1084,Americo Momade,Americo Momade,Household head,28,Male,Visited,Zone 4
+HH-1084,Americo Momade,Celeste Momade,Spouse,26,Female,Visited,Zone 4
+HH-1085,Domingos Antonio,Domingos Antonio,Household head,61,Male,To visit,Zone 4
+HH-1085,Domingos Antonio,Alberto Antonio,Child,10,Male,To visit,Zone 4
+HH-1085,Domingos Antonio,Albertina Antonio,Child,8,Female,To visit,Zone 4
+HH-1086,Antonio Langa,Antonio Langa,Household head,38,Male,Visited,Zone 5
+HH-1086,Antonio Langa,Manuel Langa,Child,4,Male,Visited,Zone 5
+HH-1086,Antonio Langa,Zacarias Langa,Child,4,Male,Visited,Zone 5
+HH-1087,Americo Nhantumbo,Americo Nhantumbo,Household head,48,Male,Visited,Zone 5
+HH-1087,Americo Nhantumbo,Sara Nhantumbo,Spouse,51,Female,Visited,Zone 5
+HH-1088,Armando Zimba,Armando Zimba,Household head,56,Male,Revisit,Zone 5
+HH-1088,Armando Zimba,Joana Zimba,Spouse,50,Female,Revisit,Zone 5
+HH-1088,Armando Zimba,Manuel Zimba,Child,5,Male,Revisit,Zone 5
+HH-1088,Armando Zimba,Momade Zimba,Child,6,Male,Revisit,Zone 5
+HH-1088,Armando Zimba,Americo Zimba,Child,13,Male,Revisit,Zone 5
+HH-1088,Armando Zimba,Momade Zimba,Child,3,Male,Revisit,Zone 5
+HH-1088,Armando Zimba,Jose Zimba,Child,15,Male,Revisit,Zone 5
+HH-1089,Rabia Assane,Rabia Assane,Household head,62,Female,To visit,Zone 5
+HH-1089,Rabia Assane,Jose Assane,Spouse,60,Male,To visit,Zone 5
+HH-1089,Rabia Assane,Felisberto Assane,Child,4,Male,To visit,Zone 5
+HH-1089,Rabia Assane,Isabel Assane,Child,10,Female,To visit,Zone 5
+HH-1089,Rabia Assane,Albertina Assane,Child,2,Female,To visit,Zone 5
+HH-1090,Americo Sitoe,Americo Sitoe,Household head,65,Male,To visit,Zone 5
+HH-1090,Americo Sitoe,Fatima Sitoe,Spouse,66,Female,To visit,Zone 5
+HH-1091,Luisa Chale,Luisa Chale,Household head,40,Female,To visit,Zone 5
+HH-1091,Luisa Chale,Issa Chale,Spouse,36,Male,To visit,Zone 5
+HH-1092,Issa Saide,Issa Saide,Household head,36,Male,To visit,Zone 5
+HH-1092,Issa Saide,Zainabo Saide,Spouse,39,Female,To visit,Zone 5
+HH-1092,Issa Saide,Momade Saide,Child,10,Male,To visit,Zone 5
+HH-1092,Issa Saide,Rabia Saide,Child,11,Female,To visit,Zone 5
+HH-1093,Marta Assane,Marta Assane,Household head,28,Female,To visit,Zone 5
+HH-1093,Marta Assane,Abdul Assane,Child,9,Male,To visit,Zone 5
+HH-1094,Manuel Nhantumbo,Manuel Nhantumbo,Household head,32,Male,Visited,Zone 5
+HH-1094,Manuel Nhantumbo,Luisa Nhantumbo,Spouse,31,Female,Visited,Zone 5
+HH-1095,Albertina Muianga,Albertina Muianga,Household head,58,Female,Visited,Zone 5
+HH-1095,Albertina Muianga,Celestino Muianga,Spouse,60,Male,Visited,Zone 5
+HH-1096,Abdul Bila,Abdul Bila,Household head,44,Male,To visit,Zone 5
+HH-1096,Abdul Bila,Albertina Bila,Parent,65,Female,To visit,Zone 5
+HH-1097,Domingos Momade,Domingos Momade,Household head,39,Male,To visit,Zone 5
+HH-1097,Domingos Momade,Joana Momade,Child,9,Female,To visit,Zone 5
+HH-1097,Domingos Momade,Jose Momade,Child,13,Male,To visit,Zone 5
+HH-1097,Domingos Momade,Celeste Momade,Child,11,Female,To visit,Zone 5
+HH-1098,Amina Langa,Amina Langa,Household head,62,Female,To visit,Zone 5
+HH-1099,Ernesto Bila,Ernesto Bila,Household head,25,Male,Visited,Zone 5
+HH-1099,Ernesto Bila,Luisa Bila,Spouse,22,Female,Visited,Zone 5
+HH-1099,Ernesto Bila,Isabel Bila,Child,3,Female,Visited,Zone 5
+HH-1099,Ernesto Bila,Maria Bila,Child,5,Female,Visited,Zone 5
+HH-1100,Alberto Cumbe,Alberto Cumbe,Household head,56,Male,To visit,Zone 5
+HH-1100,Alberto Cumbe,Sara Cumbe,Spouse,59,Female,To visit,Zone 5
+HH-1100,Alberto Cumbe,Fernando Cumbe,Child,1,Male,To visit,Zone 5
+HH-1100,Alberto Cumbe,Graca Cumbe,Child,16,Female,To visit,Zone 5
+HH-1100,Alberto Cumbe,Carlos Cumbe,Child,2,Male,To visit,Zone 5

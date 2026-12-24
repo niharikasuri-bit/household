@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Household map · Niharika's version</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#dfe5e8;--teal:#0B4B66;--or:#C84C0E;--ink:#0b0c0c;--mut:#505a5f;--line:#e2e4e5;--blue:#1a5fd6;--green:#00703c;--amber:#a85d00}
+@media(prefers-color-scheme:dark){:root{--page:#0e1316}.cap{color:#a9b4ba!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.bar,.chips,.ctrls,.fabs,.grab,.nx{-webkit-user-select:none;user-select:none}
+body{margin:0;background:var(--page);font:15px/1.4 Roboto,system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.res,.opt,.seg button,.chip{touch-action:manipulation}
+.sheet .body,.results,.mbox{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.grab{cursor:pointer}
+:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+.phone{position:relative;width:400px;height:min(860px,calc(100vh - 52px));background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;color-scheme:light;color:var(--ink)}
+.cap{font-size:13px;color:#3d474c;margin:12px 16px 0;text-align:center}
+@media(max-width:520px),(pointer:coarse) and (max-width:900px){.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}.cap{display:none}}
+.bar{height:52px;flex:none;background:var(--teal);color:#fff;display:flex;align-items:center;gap:2px;padding:0 4px 0 2px;z-index:10}
+.bar h1{font-size:18px;font-weight:500;margin:0;flex:1}
+.ib{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:10px;color:inherit;flex:none}
+.area{height:40px;border:0;background:rgba(255,255,255,.12);border-radius:20px;color:#fff;display:flex;align-items:center;gap:4px;padding:0 10px 0 12px;font-weight:500}
+.map{position:relative;flex:1;overflow:hidden;background:#eceee8}
+#lmap{position:absolute;inset:0;background:#e8e6e1;font:inherit}
+.top{position:absolute;top:10px;left:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.top>*{pointer-events:auto}
+.search{display:flex;align-items:center;height:48px;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:0 2px 0 12px;gap:4px;color:var(--mut)}
+.search input{flex:1;border:0;outline:0;font-size:16px;height:100%;background:none;color:var(--ink)}
+.search input::-webkit-search-cancel-button{display:none}
+.search input::placeholder{color:#6f777b}
+.search .ib{color:var(--or)}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 54px 4px 0;margin-right:-10px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;height:40px;border-radius:20px;background:#fff;border:0;box-shadow:0 1px 6px rgba(0,0,0,.2);padding:0 14px 0 10px;display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--ink)}
+.chip .tg{width:28px;height:16px;border-radius:8px;background:#b1b4b6;position:relative;transition:background .15s}
+.chip .tg::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+.chip[aria-checked=true] .tg{background:var(--green)}
+.chip[aria-checked=true] .tg::after{transform:translateX(12px)}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--or);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.prog{cursor:default;gap:6px}
+.prog i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.results{position:absolute;top:62px;left:10px;right:10px;z-index:1100;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-height:60%;overflow:auto;padding:6px 0}
+.results h4{margin:8px 14px 4px;font-size:12px;font-weight:500;color:var(--mut)}
+.res{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 14px;min-height:52px}
+.res:hover,.res.on{background:#f3f2f1}
+.res .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:#e8f0fb;color:var(--blue)}
+.res b{font-weight:500;display:block}
+.res small{color:var(--mut);font-size:13px}
+.res .rt{flex:1;min-width:0}
+.res .go{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;height:44px;border-radius:22px;background:var(--teal);color:#fff;padding:0 10px}
+.res .go b{font-size:14px;line-height:1.1}.res .go small{color:#fff;font-size:11px;line-height:1.1}
+.res .nn{color:#7a4a00;font-weight:500}
+.mem li.fnd{background:#fdf0dc;border-radius:10px;padding-left:6px;padding-right:6px}
+.res mark{background:#ffe9a8;color:inherit;border-radius:2px}
+.empty{padding:14px;color:var(--mut)}
+.res mark.fz{background:#e3ecfa}
+.sim{font-size:11px;font-weight:500;color:var(--teal);background:#e6eef2;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.sortbar{display:flex;align-items:center;gap:6px;padding:4px 14px 2px;font-size:12px;color:var(--mut)}
+.sortbar button{height:32px;padding:0 12px;border-radius:16px;border:1.5px solid #b1b4b6;background:#fff;font-size:13px}
+.sortbar button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.ctrls{position:absolute;right:10px;top:116px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.cbtn{width:44px;height:44px;border:0;background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.22);display:grid;place-items:center;color:var(--ink)}
+.zoom{display:flex;flex-direction:column;background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.22);overflow:hidden}
+.zoom .cbtn{box-shadow:none;border-radius:0}
+.zoom .cbtn+.cbtn{border-top:1px solid var(--line)}
+.base{width:52px;height:52px;padding:0;border:2px solid #fff;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 1px 6px rgba(0,0,0,.3);background:#7c8a4e}
+.base span{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:1px 0;text-align:center}
+.base svg{display:block}
+.fabs{position:absolute;left:10px;right:10px;bottom:calc(var(--sh,140px) + 24px);z-index:1000;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;transition:bottom .2s}
+.fabs>*{pointer-events:auto}
+#locate{margin-left:auto}
+.hassel .reg{display:none}
+.reg{height:44px;border:0;border-radius:22px;background:#fff;color:var(--or);font-weight:500;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.leaflet-bottom{bottom:var(--sh,140px);transition:bottom .2s}
+.leaflet-control-attribution{font-size:10px!important;line-height:1.5;background:rgba(255,255,255,.8)!important}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:1001;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 22px rgba(0,0,0,.2);max-height:47%;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);transition:max-height .25s ease}
+.sheet.big{max-height:86%}
+.sheet.drag{transition:none}
+.grip{touch-action:none;cursor:grab;padding-bottom:2px}
+.grab{width:40px;height:5px;border-radius:3px;background:#c8cacb;margin:8px auto 6px;flex:none}
+.nx{display:flex;align-items:center;gap:12px;padding:8px 14px 14px}
+.nxi{width:48px;height:48px;border-radius:50%;background:#fbe9e0;display:grid;place-items:center;flex:none;position:relative}
+.nxi::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--or);animation:ping 2s ease-out infinite}
+.nxi i{width:16px;height:16px;border-radius:50%;background:var(--or);border:2px solid #fff;box-shadow:0 0 0 1px var(--or)}
+.nxt{flex:1}
+.nxt small{display:block;color:var(--or);font-weight:500;font-size:12px}
+.nxt b{display:block;font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxt span{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{height:44px;border-radius:8px;font-weight:500;font-size:15px;padding:0 16px;border:1.5px solid var(--or);display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.pri{background:var(--or);color:#fff}
+.sec{background:#fff;color:var(--or)}
+.ghost{border-color:transparent;background:none;color:var(--mut);padding:0 10px}
+.dh{display:flex;gap:10px;align-items:flex-start;padding:4px 8px 0 16px}
+.dh>div{flex:1}
+.dh h2{margin:4px 0 2px;font-size:20px;font-weight:700;line-height:1.2}
+.dh p{margin:0;color:var(--mut);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;border-radius:12px;padding:3px 9px}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.p-pending{background:#e8f0fb;color:#1450b8}.p-visited{background:#e3f2ea;color:var(--green)}.p-revisit{background:#fdf0dc;color:var(--amber)}.p-refused{background:#eeefef;color:#4b5256}
+.body{overflow:auto;padding:0 16px;flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.stats div{background:#f3f4f4;border-radius:10px;padding:6px 10px}
+.stats b{display:block;font-size:16px;font-weight:700}
+.stats span{font-size:12px;color:var(--mut)}
+.body h3{font-size:13px;font-weight:500;color:var(--mut);margin:4px 0}
+.mem{list-style:none;margin:0 0 8px;padding:0}
+.mem li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.mem li:first-child{border-top:0}
+.mem .av{width:30px;height:30px;border-radius:50%;background:#e6eef2;color:var(--teal);display:grid;place-items:center;flex:none}
+.mem b{font-weight:500;display:block;font-size:14px}
+.mem small{color:var(--mut);font-size:12px}
+.more{border:0;background:none;color:var(--teal);font-weight:500;padding:8px 0;min-height:40px}
+.acts{display:flex;gap:10px;padding:10px 16px 14px;border-top:1px solid var(--line);flex:none}
+.acts .btn{flex:1}
+.toast{position:absolute;left:50%;bottom:calc(var(--sh,140px) + 80px);transform:translate(-50%,8px);z-index:1200;background:#0b0c0c;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:calc(100% - 40px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast b{color:#9fe0b8;font-weight:500}
+.modal{position:absolute;inset:0;z-index:1300;background:rgba(11,12,12,.5);display:flex;align-items:flex-end}
+.mbox{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:6px 18px 18px;max-height:92%;overflow:auto}
+.mbox h2{font-size:20px;margin:10px 0 2px}
+.mbox>p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;min-height:56px}
+.opt:hover{border-color:var(--teal)}
+.opt b{display:block;font-weight:500}
+.opt small{color:var(--mut)}
+.opt .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.frow label,.flab{font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.seg button{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #b1b4b6;background:#fff;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.fsec{padding:12px 0;border-top:1px solid var(--line)}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#b1b4b6;position:relative;margin:0;flex:none;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(18px)}
+.mfoot{display:flex;gap:10px;margin-top:14px}.mfoot .btn{flex:1}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
+.fld input,.fld select{width:100%;height:46px;border:1.5px solid #6f777b;border-radius:8px;padding:0 12px;font-size:16px;background:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vf{height:220px;border-radius:14px;background:#1d2427;display:grid;place-items:center;margin:6px 0 12px;position:relative;overflow:hidden}
+.vf::after{content:"";position:absolute;left:22%;right:22%;height:2px;background:var(--or);box-shadow:0 0 12px var(--or);animation:scan 2s ease-in-out infinite alternate}
+@keyframes scan{from{top:22%}to{top:78%}}
+/* markers */
+.hmw{background:none;border:0}
+.hm{--c:var(--blue);position:absolute;left:50%;top:50%;width:0;height:0}
+.hm.st-visited{--c:#00813f}.hm.st-revisit{--c:#c76e00}.hm.st-refused{--c:#6f777b}.hm.next{--c:var(--or)}
+.hm>span{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%)}
+.hm .dot{width:16px;height:16px;background:var(--c);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);display:grid;place-items:center;transition:width .15s,height .15s}
+.hm .dot svg{display:none}
+.hm .halo{width:16px;height:16px;background:var(--c);animation:pulse 2.2s ease-out infinite;pointer-events:none}
+.hm.st-visited .halo,.hm.st-refused .halo,.hm.next .halo{display:none}
+.hm .rad{display:none;width:20px;height:20px;border:2.5px solid var(--or);animation:radar 2s ease-out infinite;pointer-events:none}
+.hm .r2{animation-delay:-1s}
+.hm.next .rad{display:block}
+.hm.next .dot{width:21px;height:21px}
+.hm.sel .dot{width:24px;height:24px;border:2px solid #0b0c0c;box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.4)}
+.hm .tag{display:none;top:-20px;border-radius:6px;background:#3b4448;color:#fff;font:500 12px/1 Roboto,sans-serif;padding:5px 8px;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none}
+.hm .tag::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:inherit;border-top-color:currentColor;color:inherit}
+.hm .tag::after{border-top-color:var(--tb,#3b4448)}
+.hm.next .tag{background:var(--or);--tb:var(--or)}
+.hm.sel .tag{background:#0b0c0c;--tb:#0b0c0c}
+.hm.sel .tag,.lab .hm .tag{display:block}
+.lab .hm .tag{top:-14px}
+.lab .hm.sel .tag,.lab .hm.next .tag{top:-20px}
+.clw{background:none;border:0}
+.cl text{font:700 13px Roboto,sans-serif;fill:#0b0c0c;text-anchor:middle;dominant-baseline:central}
+.mew{background:none;border:0}
+.me{position:absolute;left:50%;top:50%;width:0;height:0}
+.me>span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%}
+.me .acc{width:56px;height:56px;background:rgba(11,75,102,.15);border:1px solid rgba(11,75,102,.45)}
+.me .mb{width:22px;height:22px;background:#0B4B66;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:grid;place-items:center}
+.sat .me .acc{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.7)}
+/* satellite: bright mint green so visited stands out from vegetation */
+.sat .hm.k-v{--c:#4ade80}
+.sat .hm.k-v .dot{box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
+.sat .cl .pv{fill:#4ade80;fill-opacity:.62}
+.rlw{background:none;border:0}
+.rl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1.2px solid var(--or);color:var(--or);font:500 11px Roboto,sans-serif;border-radius:9px;padding:2px 7px;white-space:nowrap}
+@keyframes pulse{from{transform:translate(-50%,-50%) scale(1);opacity:.45}to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+@keyframes radar{from{transform:translate(-50%,-50%) scale(1);opacity:.9}to{transform:translate(-50%,-50%) scale(3);opacity:0}}
+@keyframes ping{from{transform:scale(.7);opacity:.9}to{transform:scale(1.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}.hm .halo{display:none}.hm .rad,.nxi::before,.vf::after{animation:none}.hm .r2{display:none}.fabs,.toast,.leaflet-bottom{transition:none}}
+
+/* simplified layout */
+.top{top:calc(10px + env(safe-area-inset-top))}
+.search{padding:0 2px}
+.search .ib{color:var(--mut)}
+.search .qr{color:var(--or)}
+.chips{padding:2px 0 4px;margin-right:0;justify-content:flex-end}
+.chip svg{flex:none}
+.ctrls{top:auto;bottom:calc(var(--sh,140px) + 12px);right:12px;transition:bottom .2s}
+.cbtn,.base{border-radius:14px}
+.base{width:48px;height:48px}
+.ctrls{align-items:stretch;width:48px}
+.cbtn{width:48px;height:48px}
+.zoom{border-radius:14px;width:48px}
+.zoom .cbtn{width:48px;height:46px;border-radius:0}
+.zoom .cbtn+.cbtn{border-top:1px solid var(--line)}
+@media(pointer:coarse){.zoom{display:none}}
+.pgrow{display:flex;align-items:center;gap:12px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
+.pg{flex:1;font-size:13px;color:var(--mut)}
+.pg b{color:var(--ink);font-weight:700}
+.pbar{height:6px;border-radius:3px;background:#e6e8e9;margin-top:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:#00813f;border-radius:3px}
+.lnk{height:40px;border:1.5px solid var(--or);border-radius:20px;background:#fff;color:var(--or);font-weight:500;font-size:14px;padding:0 14px 0 10px;display:flex;align-items:center;gap:4px;flex:none}
+.nx{padding:10px 12px 14px 16px;gap:4px}
+.nx .nxt{margin-right:4px}
+.nxt b{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:anywhere}
+.nx .ghost{padding:0 10px;height:44px}
+.nx .pri{padding:0 18px}
+.nxi{width:44px;height:44px}
+.rlw{display:none}
+@media(prefers-reduced-motion:reduce){.ctrls{transition:none}}
+
+/* ui pass 3: colours, pulse, pies, user icon, sheet */
+.hm{--c:#d4351c}
+.hm.k-v{--c:#00703c}.hm.k-t{--c:#d4351c}.hm.k-n{--c:#d4351c}.hm.k-x{--c:#8a9095}
+.hm.next{--c:#d4351c}
+.hm .dot{width:14px;height:14px;border:0;box-shadow:0 1px 2px rgba(0,0,0,.45)}
+
+.hm .halo{display:none!important}
+.hm .rad{width:30px;height:30px;border:0;background:radial-gradient(circle closest-side,rgba(212,53,28,.75) 0%,rgba(212,53,28,.45) 50%,rgba(212,53,28,0) 100%);animation:soft 2.6s ease-out infinite}
+.hm.next .r2{display:none}
+@keyframes soft{0%{transform:translate(-50%,-50%) scale(.6);opacity:.95}55%{opacity:.55}100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+.hm.next .dot{width:14px;height:14px}
+.hm.sel .dot{width:22px;height:22px;border:0;box-shadow:0 0 0 3px #0b0c0c,0 2px 6px rgba(0,0,0,.4)}
+.hm.next .tag{background:#a8271a;--tb:#a8271a}
+.cl{filter:none}
+.cl text{font:700 12px Roboto,sans-serif;fill:#0b0c0c;letter-spacing:-.2px}.cl .pt{fill:#d4351c;fill-opacity:.42}.cl .pv{fill:#00703c;fill-opacity:.5}.cl text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;stroke-opacity:1}.cl .cd{fill:#005a30}.cl .ct{fill:#505a5f;font-weight:500}
+.mew{z-index:9999!important}
+.me .mb svg{transition:transform .4s}
+.proto{position:fixed;top:16px;left:16px;z-index:1050;border:1.5px dashed #505a5f;border-radius:14px;background:#fff;padding:10px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pdl{font-size:13px;font-weight:500;color:#0b0c0c}
+.pdg{display:grid;grid-template-areas:". n ." "w . e" ". s .";grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:2px}
+.pdg button{border:1.5px solid #b1b4b6;background:#f3f2f1;border-radius:10px;display:grid;place-items:center;color:#0b0c0c;touch-action:none}
+.pdg button:active,.pdg button.on{background:#0B4B66;color:#fff;border-color:#0B4B66}
+@media(max-width:520px),(pointer:coarse) and (max-width:900px){.proto{top:auto;bottom:45%;left:6px;padding:6px;opacity:.95}.pdl{font-size:11px}.pdg{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px)}body.sbig .proto{display:none}}
+.nxt .lvd{display:inline;font:inherit;color:inherit}
+.me .mb{width:32px;height:32px;background:#0B4B66;border:3px solid #fff;box-shadow:0 0 0 2px #0B4B66,0 4px 10px rgba(0,0,0,.45)}
+.me .mel{top:24px;border-radius:8px;background:#0B4B66;color:#fff;font:700 11px/1 Roboto,sans-serif;padding:3px 6px;transform:translate(-50%,0)}
+.p-t{background:#fbe5e1;color:#a8271a}.p-n{background:#fbe5e1;color:#a8271a}.p-v{background:#e3f2ea;color:var(--green)}.p-x{background:#eeefef;color:#4b5256}
+.nxi{background:#e5eef8}.nxi::before{border-color:#1d70b8}.nxi i{background:#1d70b8;border:0;box-shadow:none;width:18px;height:18px}
+.nxi.done{background:#e3f2ea;color:var(--green)}.nxi.done::before{display:none}
+.nxt small{color:#a8271a}
+.pg span{display:block}
+.segs{display:flex;gap:4px;margin-top:7px}
+.segs i{flex:1;height:6px;border-radius:3px;background:#e1e3e4}
+.segs i.on{background:#00703c}
+.gb{display:flex;justify-content:center;align-items:center;width:100%;height:28px;border:0;background:none;padding:0;touch-action:none;cursor:grab;flex:none}
+.gb .grab{margin:0;width:44px}
+.pgrow,.nx,.dh{touch-action:none}
+.sheet.drag{max-height:none;transition:none;overflow:hidden}
+.xb{display:none}.sheet.big .xb,.sheet.drag .xb{display:block}
+.sheet.big{max-height:86%}
+.body.xb{border-top:1px solid var(--line);padding-top:8px;padding-bottom:14px}
+.body h3{margin:10px 0 6px}
+.tl,.key{list-style:none;margin:0;padding:0}
+.tr{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;min-height:48px;border-top:1px solid var(--line)}
+.tl li:first-child .tr{border-top:0}
+.tn{flex:1}.tn b{display:block;font-weight:500;font-size:14px}.tn small{color:var(--mut);font-size:12px}
+.ts{font-size:12px;font-weight:500;color:#a8271a;flex:none}.ts.ok{color:var(--green)}.ts.td{color:#a8271a}
+.sheetbig .ctrls,.sheetbig .leaflet-bottom{display:none}
+.kd{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block;background:#d4351c}
+.kd.k-t{background:#d4351c}.kd.k-v{background:#00703c}.kd.k-x{background:#8a9095}
+.kd.nx1{background:#d4351c;box-shadow:0 0 0 3px #f6d5cf}
+.kd.me-k{width:16px;height:16px;background:#0B4B66;box-shadow:0 0 0 2px #fff,0 0 0 3px #0B4B66}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;font-size:13px}
+.key li{display:flex;align-items:center;gap:8px}
+.all{margin:0 0 6px;font-size:13px;color:var(--mut)}.all b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.hm .rad{animation:none}.hm .r2{display:none}}
+
+.pgrow{gap:10px}
+.kp{flex:1;min-width:0;font-size:13px;color:var(--mut)}
+.kp small{display:block;font-size:11px;font-weight:500;color:var(--mut);margin-bottom:1px}
+.kp span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp b{color:var(--ink);font-size:16px;font-weight:700}
+.kp .pbar,.kp .segs{margin-top:6px}
+.kp+.kp{padding-left:10px;border-left:1px solid var(--line)}
+.segs{gap:3px}
+.rg{height:40px;padding:0 14px 0 10px;gap:4px;justify-content:center;border-radius:20px;font-weight:600;font-size:14px}
+.ver{margin:14px 0 0;font-size:11px;color:#6f777b}
+
+/* ---------- register household (full screen) ---------- */
+.rf{position:absolute;inset:0;z-index:1250;background:#f1f3f4;display:flex;flex-direction:column}
+.rfh h1{line-height:1.15}.rfh h1 small{display:block;font-size:12px;font-weight:400;opacity:.85}
+.rfw{flex:1;display:flex;flex-direction:column;min-height:0;margin:0}
+.rfb{flex:1;overflow:auto;padding:12px 12px 28px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.card>h3{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card>h3 .cnt{min-width:22px;height:22px;border-radius:11px;background:#e6eef2;color:var(--teal);font-size:12px;display:grid;place-items:center;padding:0 6px}
+.loc-r{display:flex;align-items:center;gap:12px}
+.loc-ic{width:40px;height:40px;border-radius:50%;background:#e6eef2;color:var(--teal);display:grid;place-items:center;flex:none}
+.loc-t{flex:1}.loc-t b{display:block;font-weight:500}.loc-t small{display:block;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.acc{display:inline-flex;align-items:center;gap:6px;height:28px;border-radius:14px;padding:0 10px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.acc i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.a-good{background:#e3f2ea;color:#005a30}.a-fair{background:#fdf0dc;color:#8a4b00}.a-poor{background:#fbe5e1;color:#a8271a}.a-wait{background:#eef0f1;color:var(--mut)}
+.a-wait i{animation:blink 1s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+.loc-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.loc-f.warn{color:#a8271a}
+.tbtn{border:0;background:none;color:var(--teal);font-weight:700;font-size:14px;height:40px;padding:0 4px;display:inline-flex;align-items:center;gap:6px;flex:none}
+.rf input{width:100%;height:48px;border:1.5px solid #8a9296;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+.rf input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,75,102,.18)}
+.rf .fld{margin-bottom:14px}.rf .fld>span{font-size:14px}
+.rf .opt-t{font-style:normal;font-weight:400;color:var(--mut);font-size:12px}
+.fq{margin-bottom:14px}
+.flab{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:500;font-size:14px;margin-bottom:6px}
+.rch{display:flex;flex-wrap:wrap;gap:6px}
+.rch button{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #c4c8ca;background:#fff;font-size:14px;touch-action:manipulation}
+.rch button[aria-checked=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:500}
+.mini{display:inline-flex;background:#eef0f1;border-radius:16px;padding:2px;flex:none}
+.mini button{height:30px;border:0;background:none;border-radius:14px;padding:0 12px;font-size:13px;font-weight:500;color:var(--mut)}
+.mini button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.sfx{position:relative;display:block}
+.sfx em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:14px;pointer-events:none}
+.sfx.pre input{padding-left:62px}.sfx.pre b{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:500;color:var(--mut);pointer-events:none;border-right:1px solid var(--line);padding-right:8px}
+.hint{display:block;font-size:12px;color:var(--mut);margin-top:5px}.hint:empty{display:none}
+.u5{background:#fdf0dc;color:#8a4b00;border-radius:8px;padding:1px 7px;font-weight:700}
+.err input{border-color:#d4351c}.err .rch button{border-color:#e8a597}
+.emsg{display:block;color:#d4351c;font-size:13px;font-weight:500;margin-top:5px}
+.pc.mc{border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff}
+.pc.mc.open{border-color:var(--teal)}
+.pc-top{display:flex;align-items:center}
+.pc-sum{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;min-height:58px;padding:6px 4px 6px 10px}
+.pav{width:36px;height:36px;border-radius:50%;background:#e6eef2;color:var(--teal);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
+.pc-t{flex:1}.pc-t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-t small{display:block;color:var(--mut);font-size:12px}
+.pc.inc .pc-t small{color:#a8271a}
+.pc-sum .chev{color:var(--mut);transition:transform .15s}.pc.open .pc-sum .chev{transform:rotate(180deg)}
+.pc-x{width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;border-radius:10px;flex:none}
+.pc.mc .pc-body{padding:4px 12px 2px}
+.pc.mc:not(.open) .pc-body{display:none}
+.addm{width:100%;height:52px;border:1.5px dashed var(--teal);border-radius:12px;background:#f4f8f9;color:var(--teal);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.noms{margin:0 0 10px;color:var(--mut);font-size:13px}
+.rff{flex:none;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.rff .btn{width:100%;height:52px;font-size:16px;border-radius:12px}
+.rff .btn span{font-weight:400;opacity:.9}
+
+/* ---------- Niharika's version: house marks (location at the door, details typed later from paper) ---------- */
+.mkh{position:absolute;left:12px;bottom:calc(var(--sh,140px) + 24px);z-index:1000;height:48px;border:0;border-radius:24px;background:var(--or);color:#fff;font-weight:500;font-size:15px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:bottom .2s}
+.hassel .mkh,.sheetbig .mkh{display:none}
+.mkw{background:none;border:0}
+.mk{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:7px;background:#0B4B66;color:#fff;font:700 12px/26px Roboto,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.4);cursor:pointer}
+.mk.stop{background:#fff;color:#0B4B66;border:2px dashed #0B4B66;line-height:22px}
+.kd.mk-k{border-radius:3px;background:#0B4B66}.kd.st-k{border-radius:3px;background:#fff;border:1.5px dashed #0B4B66}
+.lop{display:flex;flex-direction:column;gap:8px}
+.lo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;min-height:58px}
+.lo[aria-checked=true]{border-color:var(--teal);background:#f4f8f9;box-shadow:inset 0 0 0 1px var(--teal)}
+.lot{flex:1}.lot b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:500}.lot small{display:block;color:var(--mut);font-size:12px}
+.mkn{width:32px;height:32px;border-radius:8px;background:#0B4B66;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
+.mkn.stop{background:#fff;color:#0B4B66;border:2px dashed #0B4B66}
+.mkn.ic{background:#e6eef2;color:var(--teal);border-radius:50%}
+.nxtg{font-size:11px;font-weight:700;color:#005a30;background:#e3f2ea;border-radius:8px;padding:2px 7px}
+.lsub{margin-top:10px}
+.wbox{margin-top:10px;background:#fff9f0;border:1px solid #ea8d00;border-radius:10px;padding:10px 12px;color:#9e5f00;font-size:13px;font-weight:500;display:flex;gap:8px;align-items:flex-start}
+.wbox svg{flex:none;margin-top:1px}
+.rfmap{height:190px;border-radius:10px;overflow:hidden;background:#d8dcd5}
+.pinw{background:none;border:0}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%)}
+.flg{display:flex;gap:6px;align-items:flex-start;margin:6px 0 0!important;color:#9e5f00!important;font-weight:500}
+.flg svg{flex:none;margin-top:1px}
+.hm.flag .dot{box-shadow:0 0 0 3px #ea8d00,0 1px 2px rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:reduce){.mkh{transition:none}}
+/* door card: compact so the map stays the main view; big buttons for one hand while standing */
+.dk{padding:12px 16px 14px}
+.d-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px -8px 0 0}
+.d-ok{display:inline-flex;align-items:center;gap:6px;color:#005a30;background:#e3f2ea;border-radius:14px;padding:4px 10px 4px 8px;font-size:13px;font-weight:700}
+.d-ok svg{width:16px;height:16px}
+.d-h{margin:8px 0 2px;font-size:20px;font-weight:700}
+.d-p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.d-big{width:100%;height:52px;font-size:16px;border-radius:12px}
+.d-big+.d-big{margin-top:8px}
+.d-row{display:flex;gap:10px;margin-bottom:10px}
+.d-f{flex:1}.d-f>span{display:block;font-size:13px;font-weight:500;color:var(--ink);margin-bottom:5px}
+.d-n{display:flex;align-items:center;height:52px;font-size:15px;font-weight:500}
+.d-st{display:flex;align-items:center;justify-content:space-between;background:#f3f2f1;border-radius:12px;padding:4px}
+.d-st button{width:44px;height:44px;border:0;border-radius:9px;background:#fff;color:var(--or);font-size:22px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.d-st input{width:48px;height:44px;border:0;background:transparent;text-align:center;font-size:18px;font-weight:700;color:var(--ink)}
+.d-st input.bad{box-shadow:0 0 0 2px #d4351c;border-radius:8px}
+.d-err{background:#fbe5e1;color:#a8271a;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:500;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.d-err button{align-self:flex-start;height:40px;padding:0 14px;border-radius:8px;background:#fff;color:#a8271a;font-weight:700;border:1.5px solid #d4351c}
+.d-tip{display:flex;gap:8px;align-items:flex-start;background:#e6eef2;color:var(--teal);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.d-tip svg{flex:none;margin-top:1px}
+.d-acts{display:flex;gap:10px}.d-acts .sec{flex:none;height:52px}.d-acts .pri{flex:1;height:52px;font-size:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* self-explaining house pins */
+.hm .dot,.hm.next .dot,.hm.sel .dot{width:auto;height:22px;border-radius:11px;padding:0 6px 0 5px;display:flex;align-items:center;gap:3px;color:#fff;font:700 12px/1 Roboto,sans-serif;white-space:nowrap;background:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.hm .dot svg{display:block;flex:none}
+.hm .dot em{display:none;font-style:normal;font-weight:500}
+.words .hm .dot em{display:inline}
+.hm.k-x{--c:#505a5f}
+.hm.sel .dot{height:26px;border-radius:13px;box-shadow:0 0 0 3px #0b0c0c,0 2px 6px rgba(0,0,0,.4)}
+.hm.flag .dot{box-shadow:0 0 0 3px #ea8d00,0 1px 2px rgba(0,0,0,.45)}
+.hm .tag{top:-16px}
+.cl{overflow:visible}
+.cl .cw{font:500 10px Roboto,sans-serif;fill:#0b0c0c;dominant-baseline:auto}
+.gob{flex:0 0 auto!important;min-width:110px}
+.navc{display:flex;align-items:center;gap:12px;padding:16px}
+.nvi{width:44px;height:44px;border-radius:50%;background:#0B4B66;color:#fff;display:grid;place-items:center;flex:none}
+.nvt{flex:1;min-width:0}.nvt small{display:block;color:var(--mut);font-size:13px}.nvt b{display:block;font-size:17px;font-weight:500}.nvt>span{color:#0B4B66;font-weight:500;font-size:14px}
+/* while going to a house: it stays bright; houses still to visit stay visible, done ones fade back */
+.navon .hm:not(.sel) .dot{background:#8a9095;box-shadow:none}
+.navon .hm.k-v:not(.sel) .dot,.navon .hm.k-x:not(.sel) .dot{background:#c9cdd0}
+.navon .hm:not(.sel) .rad,.navon .hm:not(.sel) .tag{display:none}
+.navon .clw{filter:grayscale(1);opacity:.6}
+.mk{display:grid;place-items:center}
+.d-acts.yn .btn{flex:1;height:48px;font-size:16px;font-weight:500;border-radius:10px}
+.ask .d-h{font-size:20px;font-weight:700;margin:6px 0 14px}
+.ask .d-p{font-size:15px;margin-bottom:14px}
+.hm{transition:opacity .25s}
+.mkh{background:#fff;color:var(--or);border:1.5px solid var(--or);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.placing .mkh,.placing .proto{display:none}
+.pinc{position:absolute;left:50%;top:50%;z-index:1500;pointer-events:none;width:0;height:0}
+.pinc svg{position:absolute;left:-20px;top:-46px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.pinc .pins{position:absolute;left:-5px;top:-3px;width:10px;height:6px;border-radius:50%;background:rgba(0,0,0,.45)}
+.pinl{position:absolute;left:0;top:-82px;transform:translateX(-50%);background:#0b0c0c;color:#fff;font:500 13px/1 Roboto,sans-serif;padding:7px 10px;border-radius:8px;white-space:nowrap}
+.empty .addm{display:block;margin-top:10px;width:100%;height:44px;border-radius:10px;border:1.5px solid var(--or);background:#fff;color:var(--or);font-weight:500;font-size:15px}
+.plc{padding:14px 16px 16px}.plc h2{margin:0 0 4px;font-size:18px;font-weight:700}.plc p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.ulw{background:none;border:0}
+.ulm{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:5px;border:2px dashed #505a5f;background:rgba(255,255,255,.9);color:#505a5f;display:grid;place-items:center;font:700 13px/1 Roboto,sans-serif;cursor:pointer}
+.ulm em{display:none;position:absolute;bottom:32px;left:50%;transform:translateX(-50%);font:500 11px/1 Roboto,sans-serif;font-style:normal;color:#0b0c0c;background:#fff;padding:3px 5px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ulm.on em{display:block}
+.ulm.on{border-color:var(--or);color:var(--or);background:#fff;width:28px;height:28px;box-shadow:0 0 0 4px rgba(200,76,14,.2)}
+.ulm.st{position:static;transform:none;flex:none}
+.nudge{padding:14px 16px 10px;border-bottom:1px solid var(--line);background:#fff7f2}
+.nd-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.nd-h b{display:block;font-size:16px}.nd-h small{color:var(--mut);font-size:14px}
+.lnk2{display:block;margin:8px auto 0;border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;min-height:32px}
+.navhint{padding:12px 16px 14px;background:#f3f4f4;border-top:1px solid #d8dcdd}.navhint p{margin:0 0 10px;font-size:14px;color:#3b4448;display:flex;gap:10px;align-items:flex-start}.navhint p svg{flex:none;color:var(--or);margin-top:1px}
+.navlink{display:block;width:100%;margin:0;height:40px;border:1.5px solid var(--or);border-radius:10px;background:#fff;color:var(--or);font-weight:500;font-size:14px}
+button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.nvch{flex:none;color:var(--mut)}
+.navc[aria-expanded=true] .nvch{transform:rotate(180deg)}
+.lvaw{color:#a8271a}
+.navx{padding:0 16px 8px;text-align:center}
+.vt{display:flex;width:max-content;align-items:center;gap:3px;margin:3px 0 2px;font-size:12px;font-weight:500;border-radius:10px;padding:2px 8px;line-height:1.2}
+.vt svg{width:12px;height:12px}
+.vt-visited{background:#e3f2ea;color:#005a30}.vt-pending{background:#fbe5e1;color:#a8271a}.vt-revisit{background:#fdf0dc;color:#7a4a00}.vt-refused{background:#eeefef;color:#3b4448}
+.toast{bottom:auto;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px)}
+.toast.on{transform:translate(-50%,0)}
+.erule{display:flex;gap:8px;align-items:flex-start;background:#e6eef2;color:#0b0c0c;border-radius:10px;padding:10px 12px;font-size:14px;margin:4px 0 12px}.erule svg{flex:none;color:#0B4B66;margin-top:1px}
+.erule.sm{font-size:13px;padding:8px 10px}
+.dkids{list-style:none;margin:0;padding:0}.dkids li{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.dkids b{font-weight:500}.dkids span{grid-row:2;color:var(--mut);font-size:13px}.dkids em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;font-weight:500;border-radius:10px;padding:3px 9px}
+.dkids em.ok{background:#e3f2ea;color:#005a30}.dkids em.no{background:#eeefef;color:#3b4448}.dkids em.rv{background:#fdf0dc;color:#7a4a00}
+.dhd small{display:block;color:var(--mut);font-size:13px;margin-top:8px}.dhd h2{margin-top:2px!important}.dhd p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.q{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.q b{display:block;font-weight:500;font-size:15px}.q small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.qyn{display:flex;gap:6px;flex:none}.qyn button{height:40px;min-width:54px;border-radius:8px;border:1.5px solid #b1b4b6;background:#fff;font-weight:500;font-size:14px}
+.qyn [data-v=no][aria-pressed=true]{background:#00703c;border-color:#00703c;color:#fff}.qyn [data-v=yes][aria-pressed=true]{background:#a8271a;border-color:#a8271a;color:#fff}
+.dres{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:12px;margin-top:8px}.dres b{display:block}.dres span{font-size:14px}
+.dres.ok{background:#e3f2ea;color:#005a30}.dres.bad{background:#fbe5e1;color:#a8271a}.dres svg{flex:none;margin-top:2px}
+.dwait{color:var(--mut);font-size:14px;margin:10px 0 0}
+.nf-loc{display:flex;gap:12px;align-items:center}.nf-mini{width:84px;height:84px;border-radius:10px;flex:none;overflow:hidden;background:#dfe3e4}
+.nf-loc b{display:block;font-size:15px}.nf-loc small{display:block;color:var(--mut);font-size:13px}.nf-ok{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:500;color:#005a30;background:#e3f2ea;border-radius:10px;padding:2px 8px}
+.nf-tag{margin-left:auto;font-size:12px;font-weight:500;color:#005a30;background:#e3f2ea;border-radius:10px;padding:3px 9px}
+.nf-opt{font-style:normal;font-weight:400;color:var(--mut);font-size:13px}.nf-idn{margin-top:8px}
+.nf-links{display:flex;gap:16px}.nf-links button{border:0;background:none;color:var(--teal);font-weight:500;font-size:14px;padding:6px 0;min-height:36px}
+.nf-kid{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.nf-kt{display:flex;gap:6px;align-items:flex-end;margin-bottom:12px}.nf-rm{color:var(--mut)}
+.nf-stp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.nf-stp:first-child{border-top:0}
+.nf-stp b{display:block;font-weight:500}.nf-stp small{color:var(--mut);font-size:13px}
+.nf-stc{display:flex;align-items:center;gap:4px}.nf-stc button{width:44px;height:44px;border-radius:10px;border:1.5px solid #b1b4b6;background:#fff;font-size:20px}.nf-stc button:disabled{opacity:.4}
+.nf-stc output{min-width:32px;text-align:center;font-size:18px;font-weight:700}
+.nf-err{background:#fbe5e1;color:#a8271a;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+.nf-foot{display:flex;align-items:center;gap:12px}.nf-foot .btn{flex:1;width:auto}.nf-tot{font-size:14px;color:var(--mut);white-space:nowrap}.nf-tot b{color:var(--ink)}
+.rf .bad,.rf .rch.bad{outline:2px solid #a8271a;outline-offset:2px;border-radius:8px}
+.nf-cnt{margin:8px 0 0;color:var(--mut);font-size:13px}
+.dhd p .u1{color:#7a4a00;font-weight:500}
+.dkids em.rf{background:#fbe5e1;color:#a8271a}
+.mki{width:24px;height:24px;border-radius:6px;background:#0B4B66;display:grid;place-items:center;flex:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 6px;position:sticky;top:0;background:#fff;z-index:1}
+.tabs button{flex:1;height:44px;border:0;background:none;font-size:14px;font-weight:500;color:var(--mut);border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--or)}
+.tabs span{min-width:20px;height:20px;border-radius:10px;background:#eeefef;color:#3b4448;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.tabs span.hot{background:var(--or);color:#fff}
+.tabe{color:var(--mut);font-size:14px;padding:16px 4px}
+.stabs{margin:0 14px 2px;position:static}.lbar{display:flex;align-items:center;gap:10px;margin:6px 14px 8px;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#f6f7f7;color:var(--ink);font-size:15px;font-weight:500;text-align:left}
+.lbar span{flex:1}.lbar small{font-size:13px;font-weight:400;color:#505a5f}.lbar b.hot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--or);color:#fff;font-size:12px;font-weight:500}
+.tl li.lnx{display:flex;align-items:center;gap:10px}.tl li.lnx .tr{flex:1;min-width:0}.lgo{height:40px;font-size:14px;padding:0 14px}
+.ntag{font-style:normal;font-size:11px;font-weight:500;color:#fff;background:var(--or);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.stabs button{height:42px;font-size:14.5px}
+.sbody{padding-top:6px;padding-bottom:14px}
+.sbody .pgrow{padding-left:0;padding-right:0}
+/* visual cleanup: fewer map controls, one button style (12px radius, 48px), calm labels, even sheet spacing */
+.ctrls .zoom{display:none}
+.ctrls{gap:10px}.cbtn,.base{border-radius:12px}
+.mkh{height:48px;border-radius:12px;padding:0 16px 0 12px}
+.nx{padding:12px 16px 12px;gap:8px;align-items:center}
+.nxt small{color:#505a5f;font-weight:500}
+.nx .btn{height:48px;border-radius:12px}
+.nx .ghost{border:1.5px solid var(--or);background:#fff;color:var(--or);padding:0 16px}
+.nx .pri{padding:0 18px}
+.lbar{margin:0 16px 14px;border:0;border-radius:12px;background:#f3f4f4}
+.lgo{border-radius:12px}
+/* route-app sheet: next card + the following household peeking; paper icon beside the search */
+.nxw{overflow:hidden}.nx{transition:transform .15s;touch-action:pan-y}.drag .nx{transition:none}
+.peekn{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:0 16px;padding:10px 0 12px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}
+.peekn .tn{flex:1;display:flex;align-items:baseline;gap:8px}.peekn small{font-size:13px;color:#505a5f}.peekn b{font-size:15px;font-weight:500}.peekn .pd{font-size:13px;color:#505a5f}
+.sh2{font-size:16px;font-weight:700;margin:4px 0 6px}
+.top{display:grid;grid-template-columns:1fr auto;column-gap:8px}.top .chips,.top .results{grid-column:1/-1}
+.papb{pointer-events:auto;position:relative;width:48px;height:48px;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);display:grid;place-items:center;color:#0B4B66}
+.papb .pb{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--or);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+.papb .pb[hidden],.papb[hidden]{display:none}.top{display:flex}
+</style>
+</head>
+<body>
+<div class="proto" id="pad" role="group" aria-label="Prototype: move yourself"><span class="pdl">Prototype: move me</span><div class="pdg">
+<button type="button" data-mv="n" aria-label="Move up" style="grid-area:n"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(0deg)"><path d="M12 5l-6 7h4v7h4v-7h4z" fill="currentColor"/></svg></button><button type="button" data-mv="w" aria-label="Move left" style="grid-area:w"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(-90deg)"><path d="M12 5l-6 7h4v7h4v-7h4z" fill="currentColor"/></svg></button><button type="button" data-mv="e" aria-label="Move right" style="grid-area:e"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(90deg)"><path d="M12 5l-6 7h4v7h4v-7h4z" fill="currentColor"/></svg></button><button type="button" data-mv="s" aria-label="Move down" style="grid-area:s"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M12 5l-6 7h4v7h4v-7h4z" fill="currentColor"/></svg></button></div></div>
+<button class="chip" id="wander" hidden aria-hidden="true"></button>
+<div class="phone" id="phone">
+  <main class="map" id="map">
+    <div id="lmap" aria-label="Map of households"></div>
+    <div class="top">
+      <form class="search" id="sform" role="search">
+        <button type="button" class="ib" id="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search a name, or type baby" aria-label="Search people" aria-controls="results">
+        <button type="button" class="ib" id="clear" aria-label="Clear search" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#505a5f" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <button type="button" class="ib qr" id="scan" aria-label="Scan household QR code"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/></svg></button>
+      </form>
+      <button type="button" class="papb" id="paper" hidden aria-label="Households to enter from paper"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg><span class="pb" hidden></span></button>
+      <div class="chips" id="chips">
+        <button class="chip" id="hv" role="switch" aria-checked="false"><span class="tg" aria-hidden="true"></span>Hide visited</button>
+      </div>
+    </div>
+    <div class="results" id="results" hidden></div>
+    <div class="ctrls">
+      <button class="base" id="base" aria-label="Switch to satellite view"></button>
+      <div class="zoom">
+        <button class="cbtn" id="zin" aria-label="Zoom in"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <button class="cbtn" id="zout" aria-label="Zoom out"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </div>
+      <button class="cbtn" id="locate" aria-label="Centre on my location"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0B4B66" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="#0B4B66"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round"/></svg></button>
+    </div>
+    <button class="mkh" id="mkh" aria-describedby="mkhd"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11L11 4l8 7v9H3z"/><path d="M19 2v6M16 5h6" /></svg>Add missing household<span id="mkhd" hidden>Add a household that has no pin: place it on the map, then add its details.</span></button>
+    <div class="pinc" id="pinc" hidden aria-hidden="true"><span class="pinl">Household is here</span><svg width="40" height="48" viewBox="0 0 40 48"><path d="M20 46s-16-14-16-27a16 16 0 0 1 32 0c0 13-16 27-16 27z" fill="#C84C0E" stroke="#fff" stroke-width="2.5"/><path d="M12 20l8-7 8 7v8H12z" fill="#fff"/></svg><i class="pins"></i></div>
+    <section class="sheet" id="sheet" aria-live="polite"></section>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="modal" id="modal" hidden></div>
+  </main>
+  <section class="rf" id="reg" hidden role="dialog" aria-modal="true" aria-label="Register new household"></section>
+</div>
+<p class="cap">Niharika's version · Mark household at the door, enter from paper later · 100 sample households (invented residents) placed on OpenStreetMap buildings in Pemba, Mozambique</p>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const R=(s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(20261223);
+const pick=a=>a[Math.floor(R()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- sample data: 5 walkable groups of real building locations (OpenStreetMap), invented residents ---------- */
+const GROUPS=[[[-12.969097,40.513604],[-12.968349,40.512496],[-12.967398,40.514356],[-12.967669,40.513985],[-12.967972,40.514843],[-12.967152,40.513236],[-12.968689,40.514599],[-12.967126,40.515077],[-12.966606,40.513751],[-12.969234,40.513885],[-12.967206,40.513653],[-12.966737,40.513168],[-12.967687,40.51426],[-12.966859,40.513439],[-12.96767,40.515373],[-12.966889,40.514978],[-12.967719,40.513282],[-12.966716,40.514123],[-12.967056,40.514303],[-12.967373,40.513628],[-12.966997,40.513157],[-12.966874,40.512987],[-12.969443,40.513762],[-12.967824,40.514534],[-12.967355,40.513787],[-12.967847,40.513797],[-12.967635,40.514584],[-12.966815,40.513597],[-12.967312,40.515126],[-12.967473,40.514923],[-12.966969,40.513767],[-12.967045,40.514752],[-12.968051,40.515161],[-12.967991,40.514989]],[[-12.970871,40.518941],[-12.970972,40.5191],[-12.972009,40.519034],[-12.972221,40.519095],[-12.970039,40.51905],[-12.971429,40.519716],[-12.971614,40.519496],[-12.970743,40.51885],[-12.970913,40.519289],[-12.971057,40.519457],[-12.971055,40.518815],[-12.971306,40.518448],[-12.970424,40.519142],[-12.971821,40.518622],[-12.970567,40.520041],[-12.97048,40.519493],[-12.971212,40.519507],[-12.972149,40.518804]],[[-12.973766,40.513743],[-12.971963,40.515493],[-12.973119,40.513318],[-12.974119,40.514041],[-12.972647,40.515588],[-12.971837,40.513793],[-12.972295,40.515496],[-12.972735,40.515339],[-12.971741,40.515225],[-12.972164,40.514196],[-12.972382,40.513545],[-12.973404,40.514831],[-12.971468,40.51436],[-12.971407,40.514663],[-12.972326,40.514903],[-12.973121,40.513839],[-12.972998,40.515333],[-12.972723,40.513291]],[[-12.962634,40.514181],[-12.962049,40.515381],[-12.962757,40.515368],[-12.963041,40.515268],[-12.962042,40.514967],[-12.961845,40.512755],[-12.962926,40.514897],[-12.961225,40.514253],[-12.96255,40.512934],[-12.963437,40.514737],[-12.963255,40.514674],[-12.961954,40.513684],[-12.962919,40.51389],[-12.962341,40.513043],[-12.963192,40.514516]],[[-12.966442,40.520369],[-12.966463,40.518933],[-12.96815,40.518632],[-12.968399,40.519219],[-12.966428,40.518467],[-12.966612,40.52071],[-12.967579,40.520015],[-12.9663,40.518393],[-12.967567,40.520221],[-12.967978,40.518647],[-12.967918,40.518032],[-12.968019,40.519237],[-12.966167,40.519174],[-12.966641,40.518244],[-12.967265,40.519602]]];
+const ZONES=['Zone 1','Zone 2','Zone 3','Zone 4','Zone 5'];
+const MN=['Jose','Antonio','Manuel','Joao','Carlos','Fernando','Paulo','Luis','Armando','Alberto','Ernesto','Domingos','Celestino','Americo','Abdul','Issa','Momade','Rachide','Felisberto','Zacarias'];
+const FN=['Maria','Ana','Joana','Fatima','Rosa','Lucia','Amina','Celeste','Graca','Isabel','Teresa','Albertina','Esperanca','Felismina','Rabia','Zainabo','Luisa','Marta','Sara','Ines'];
+const SN=['Antonio','Machava','Cossa','Mussa','Sitoe','Nhantumbo','Bila','Momade','Assane','Langa','Tembe','Muianga','Ussene','Daudo','Cumbe','Saide','Abacar','Chale','Mabunda','Zimba'];
+const nm=(g,sn)=>(g==='M'?pick(MN):pick(FN))+' '+sn;
+const HH=[];
+function mk(p,zone,i){
+  const sn=pick(SN),hg=R()<.66?'M':'F',size=Math.min(9,1+Math.floor(R()*R()*8)+(R()<.85?1:0)),ha=22+Math.floor(R()*45);
+  const m=[{n:nm(hg,sn),g:hg,a:ha,r:'Head'}];
+  if(size>1&&R()<.78){const g=hg==='M'?'F':'M';m.push({n:nm(g,sn),g,a:Math.max(18,ha-6+Math.floor(R()*10)),r:'Spouse'})}
+  while(m.length<size){
+    if(ha>42&&R()<.14){const g=R()<.6?'F':'M';m.push({n:nm(g,sn),g,a:Math.min(94,ha+18+Math.floor(R()*12)),r:'Parent'})}
+    else{const g=R()<.5?'M':'F';m.push({n:nm(g,sn),g,a:Math.floor(R()*Math.min(18,Math.max(2,ha-17))),r:'Child'})}
+  }
+  const r=R(),st=r<.3?'visited':r<.37?'revisit':r<.39?'refused':'pending';
+  const t=st==='pending'?'':`${7+Math.floor(R()*3)}:${String(Math.floor(R()*60)).padStart(2,'0')}`;
+  return{i,id:'HH-'+(1001+i),ll:p,zone,addr:`${100+Math.floor(R()*400)} / Pemba · ${zone}`,m,st,t,add:false};
+}
+GROUPS.forEach((g,gi)=>g.forEach(p=>HH.push(mk(p,ZONES[gi],HH.length))));
+HH[0].m=[{n:'Jose Antonio',g:'M',a:41,r:'Head'},{n:'Maria Antonio',g:'F',a:36,r:'Spouse'},{n:'Celeste Antonio',g:'F',a:9,r:'Child'},{n:'Paulo Antonio',g:'M',a:3,r:'Child'}];
+HH[0].st='pending';HH[0].t='';
+/* babies whose name is not given yet: listed as a member, found by searching a parent's name or "baby" */
+[[0,'M',4],[3,'F',2],[7,'F',7],[12,'M',1],[20,'F',5],[40,'M',3]].forEach(([i,g,mo])=>HH[i]&&HH[i].m.push({n:'',g,a:0,mo,r:'Child'}));
+const mumOf=h=>(h.m.find(p=>p.g==='F'&&(p.r==='Spouse'||p.r==='Head'))||h.m[0]).n;
+const pn=(h,p)=>p.n||`Baby of ${mumOf(h)}`;
+const ageTxt=p=>p.u1?'Under 1 year':p.n===''||p.mo!=null?`${p.mo} month${p.mo>1?'s':''}`:`${p.a} yrs`;
+const hav=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+/* the nearest spot to p that is at least minD metres from every household, so the user icon never covers a dot */
+function freeSpot(p,minD){
+  const k=p[0]*Math.PI/180;
+  for(let r=0;r<=240;r+=8)for(let a=0;a<(r?16:1);a++){
+    const t=a/16*2*Math.PI,c=[p[0]+r*Math.cos(t)/111320,p[1]+r*Math.sin(t)/(111320*Math.cos(k))];
+    if(HH.every(h=>hav(c,h.ll)>=minD))return c;
+  }
+  return p;
+}
+const ME0=freeSpot([GROUPS[0][0][0]-0.0004,GROUPS[0][0][1]+0.0003],35);
+/* eligibility: a household is a target only if it has an eligible member (for now: a child under 5) */
+function elig(h){return h.m.some(p=>p.a<5)}
+const nElig=()=>HH.filter(elig).length,doneElig=()=>HH.filter(h=>elig(h)&&h.st==='visited').length;
+/* today's target: the 8 nearest eligible households; 3 were completed earlier this morning */
+const TGT=HH.filter(h=>h.st!=='refused'&&elig(h)).sort((a,b)=>hav(ME0,a.ll)-hav(ME0,b.ll)).slice(0,8);
+TGT.forEach((h,k)=>{h.tgt=true;if(k===1||k===4||k===6){h.st='visited';h.t=['7:42','8:15','8:51'][[1,4,6].indexOf(k)]}else if(h.st==='visited'){h.st='pending';h.t=''}});
+/* prototype sample: buildings with no household on them ("Not listed?"). A real app would take these from building footprints with no household pin */
+const UL=[];
+/* turned off: the user asked for no "?" buildings and no stops while walking */
+false&&HH.forEach((h,k)=>{if(k%9!==4)return;for(let t=0;t<10;t++){const a=R()*2*Math.PI,d=22+R()*14,c=[h.ll[0]+d*Math.cos(a)/111320,h.ll[1]+d*Math.sin(a)/(111320*Math.cos(h.ll[0]*Math.PI/180))];
+  if(HH.every(x=>hav(c,x.ll)>=16)&&UL.every(u=>hav(c,u.ll)>=25)){UL.push({i:UL.length,ll:c,st:null});break}}});
+
+/* ---------- state ---------- */
+const S={sel:null,next:null,hv:false,f:{st:'all',size:'any',u5:false},base:'street',me:ME0.slice(),skip:[]};
+let vis=[];
+
+/* ---------- house marks: GPS saved at the door with one tap (or a stop the phone noticed); details typed in later from paper ---------- */
+const off=(p,n,e)=>[p[0]+n/111320,p[1]+e/(111320*Math.cos(p[0]*Math.PI/180))];
+const fmtT=ts=>{const d=new Date(ts);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+const at=hm=>{const d=new Date(),[h,m]=hm.split(':');d.setHours(+h,+m,0,0);return d.getTime()};
+const MK=[];
+function freeMk(p,minD){
+  for(let r=0;r<=220;r+=6)for(let a=0;a<(r?16:1);a++){const t=a/16*2*Math.PI,c=off(p,r*Math.cos(t),r*Math.sin(t));
+    if(HH.every(h=>hav(c,h.ll)>=minD)&&MK.every(m=>hav(c,m.ll)>=minD))return c}
+  return p;
+}
+/* earlier this morning: 2 doors marked by tap, 2 stops the phone noticed on its own */
+[['stop',-150,-120,'8:06',5],['tap',-115,-80,'8:19'],['tap',-85,-45,'8:31'],['stop',-50,-15,'8:44',4]].forEach(([k,n,e,t,dur])=>{
+  const ll=freeMk(off(ME0,n,e),18);MK.push({n:MK.length+1,k,ll,ts:at(t),acc:3+Math.round(R()*5),dur,hh:null});
+});
+/* the two door marks from this morning were written on paper page 1 */
+Object.assign(MK[1],{page:1,row:1,rowTo:4});Object.assign(MK[2],{page:1,row:5,rowTo:7});
+S.last={page:1,row:7};S.door=null;
+const rowsTxt=m=>m.rowTo&&m.rowTo!==m.row?`rows ${m.row}–${m.rowTo}`:`row ${m.row}`;
+const openMarks=()=>MK.filter(m=>!m.hh).sort((a,b)=>a.ts-b.ts);
+const mkName=m=>m.k==='tap'?`Household ${m.n}`:`Stop ${m.n}`;
+const mkDesc=m=>m.k==='tap'?(m.page?`Paper page ${m.page}, ${rowsTxt(m)} · visited ${fmtT(m.ts)}`:`Marked at the door · ${fmtT(m.ts)} · ± ${m.acc} m`):`Phone noticed you here ${m.dur} min · ${fmtT(m.ts)}`;
+/* a household saved with "I'm here" from almost the same spot, minutes after another one: likely typed in later from paper */
+const sameSpot=ll=>HH.find(x=>x.add&&x.src==='here'&&hav(x.ll,ll)<15&&Date.now()-x.ts<20*60e3);
+
+/* ---------- Leaflet map ---------- */
+const map=L.map('lmap',{zoomControl:false,attributionControl:true,maxZoom:20,minZoom:12,zoomSnap:.25,wheelPxPerZoomLevel:90}).setView([-12.968,40.5155],16);
+map.attributionControl.setPrefix(false);map.attributionControl.setPosition('bottomleft');
+const street=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Map &copy; Esri, OpenStreetMap contributors'});
+const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
+const satLabels=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20,opacity:.7}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20})]);
+street.addTo(map);
+
+const kind=h=>h.st==='visited'?'v':h.st==='refused'?'x':'t';   /* every household is a target: blue until delivered */
+/* the pin says what it is: a house, how many children get medicine there, or a tick once done */
+const HSV='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#fff"/></svg>';
+const pinIn=h=>{const k=kind(h),n=u5(h);
+  if(k==='v')return `${HSV}<b>✓</b><em>Done</em>`;
+  if(k==='x')return `${HSV}<b>✕</b><em>Refused</em>`;
+  return `${HSV}<b>${n}</b><em>${n>1?'children':'child'}</em>`};
+const icon=h=>L.divIcon({className:'hmw',iconSize:[28,28],iconAnchor:[14,14],
+  html:`<div class="hm k-${kind(h)}${h.flag?' flag':''}${h.i===S.sel||h.i===S.peek?' sel':''}${h.i===S.next?' next':''}"><span class="rad"></span><span class="rad r2"></span><span class="dot">${pinIn(h)}</span><span class="tag">${esc(tagText(h))}</span></div>`});
+/* cluster: a donut pie of visited (green), today's target (blue) and not visited (red), count in the middle */
+const COL={v:'#00703c',t:'#d4351c',n:'#d4351c',x:'#8a9095'};
+/* filled pie: green wedge = visited share, blue = still to deliver; no outlines */
+function pie(r,f){
+  const R=r.toFixed(2);
+  if(f<=0)return `<circle class="pt" r="${R}"/>`;
+  if(f>=1)return `<circle class="pv" r="${R}"/>`;
+  const a=f*2*Math.PI,x=(r*Math.sin(a)).toFixed(2),y=(-r*Math.cos(a)).toFixed(2),big=f>.5?1:0;
+  return `<path class="pv" d="M0 0V${-R}A${R} ${R} 0 ${big} 1 ${x} ${y}Z"/><path class="pt" d="M0 0L${x} ${y}A${R} ${R} 0 ${1-big} 1 0 ${-R}Z"/>`;
+}
+function clusterIcon(c){
+  const ms=c.getAllChildMarkers(),n=ms.length,cnt={v:0,t:0,n:0,x:0};
+  ms.forEach(m=>cnt[kind(HH[m.options.hid])]++);
+  const r=19+Math.min(7,Math.sqrt(n)*1.2),s=Math.ceil(r*2+4),C=Math.PI*r;
+  const lab=`${cnt.v} of ${n} households visited, ${n-cnt.v} left`;
+  return L.divIcon({className:'clw',iconSize:[s,s],html:`<svg class="cl" width="${s}" height="${s}" viewBox="${-s/2} ${-s/2} ${s} ${s}" role="img" aria-label="${lab}">${pie(r,cnt.v/n)}<text><tspan class="cd">${cnt.v}</tspan><tspan class="ct">/${n}</tspan></text><text class="cw" y="${r+9}">done</text></svg>`});
+}
+const cluster=L.markerClusterGroup({iconCreateFunction:clusterIcon,maxClusterRadius:48,disableClusteringAtZoom:18,showCoverageOnHover:false,spiderfyOnMaxZoom:false,zoomToBoundsOnClick:false}).addTo(map);
+/* tap a cluster: zoom to fit its households, clear of the search bar and card */
+cluster.on('clusterclick',e=>{closeResults();frame(e.layer.getAllChildMarkers().map(m=>m.getLatLng()),Math.min(19,map.getZoom()+1),19)});
+const pinned=L.layerGroup().addTo(map);
+const markers=[];
+function mkMarker(h){
+  const m=L.marker(h.ll,{icon:icon(h),hid:h.i,keyboard:true,title:h.m[0].n,alt:h.m[0].n,riseOnHover:true});
+  m.on('click',e=>{L.DomEvent.stopPropagation(e);closeResults();
+    if(S.nav!=null){if(h.i!==S.nav){S.peek=h.i;S.navOpen=false;refresh();focusHH(h)}return}   /* the trip keeps running underneath */
+    select(h.i,true)});
+  return m;
+}
+const mePane=map.createPane('mePane');mePane.style.zIndex=680;mePane.style.pointerEvents='none';
+const meM=L.marker(S.me,{pane:'mePane',interactive:false,keyboard:false,icon:L.divIcon({className:'mew',iconSize:[0,0],html:'<div class="me" role="img" aria-label="You are here"><span class="mb"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 18-7-4-7 4z" fill="#fff"/></svg></span><span class="mel">You</span></div>'})}).addTo(map);
+const route=L.polyline([],{color:'#d4351c',weight:3,dashArray:'2 8',lineCap:'round',interactive:false}).addTo(map);
+const rlab=L.marker(S.me,{interactive:false,keyboard:false,icon:L.divIcon({className:'rlw',iconSize:[0,0],html:'<div class="rl"></div>'})});
+const trail=L.polyline([],{color:'#0B4B66',weight:3,opacity:.6,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(map);
+const mkLayer=L.layerGroup().addTo(map);
+const ulLayer=L.layerGroup().addTo(map);
+function drawUL(){
+  ulLayer.clearLayers();
+  UL.filter(u=>!u.st).forEach(u=>{
+    const on=u.i===S.nudge||u.i===S.ulSel;
+    const mm=L.marker(u.ll,{keyboard:true,title:'Building with no household. Not listed?',alt:'Not listed?',zIndexOffset:on?950:100,icon:L.divIcon({className:'ulw',iconSize:[0,0],html:`<div class="ulm${on?' on':''}"><b>?</b><em>Not listed?</em></div>`})});
+    mm.on('click',e=>{L.DomEvent.stopPropagation(e);closeResults();if(S.nav!=null){S.nudge=u.i}else{S.sel=null;S.ulSel=u.i}refresh()});
+    ulLayer.addLayer(mm);
+  });
+}
+function drawMarks(){
+  mkLayer.clearLayers();
+  [].forEach(m=>{   /* marked households are not drawn on the map (user asked); they stay in the Marked households list */
+    const lab=`${mkName(m)}, ${mkDesc(m)}. Not entered yet`;
+    const mm=L.marker(m.ll,{keyboard:true,title:lab,alt:lab,zIndexOffset:500,icon:L.divIcon({className:'mkw',iconSize:[0,0],html:`<div class="mk">${HSV}</div>`})});
+    mm.on('click',e=>{L.DomEvent.stopPropagation(e);closeResults();regModal('m'+m.n)});
+    mkLayer.addLayer(mm);
+  });
+  trail.setLatLngs([]);
+}
+map.on('click',()=>{closeResults();if(S.ulSel!=null){S.ulSel=null;refresh()}if(S.sel!=null)select(null)});
+map.on('zoomend',()=>{$('lmap').classList.toggle('lab',map.getZoom()>=19);$('lmap').classList.toggle('words',map.getZoom()>=17.75)});
+
+/* ---------- helpers ---------- */
+const dist=hav;
+const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
+const mins=m=>Math.max(1,Math.round(m/75))+' min walk';
+const u5=h=>h.m.filter(p=>{const m=p.mo!=null?p.mo:p.a===0?6:p.a*12+6;return m>=3&&m<60}).length;   /* children who can get SMC (3–59 months) */
+const ST={pending:'Not visited',visited:'Visited',revisit:'Revisit',refused:'Refused'};
+function passes(h){
+  if(!elig(h))return false;
+  if(S.hv&&h.st==='visited')return false;
+  if(S.f.st!=='all'&&h.st!==S.f.st)return false;
+  const n=h.m.length;
+  if(S.f.size==='s'&&n>3||S.f.size==='m'&&(n<4||n>6)||S.f.size==='l'&&n<7)return false;
+  if(S.f.u5&&!u5(h))return false;
+  return true;
+}
+function pickNext(){
+  const open=h=>(h.st==='pending'||h.st==='revisit')&&!S.skip.includes(h.i);
+  const pools=[vis.filter(h=>h.tgt&&open(h)),vis.filter(h=>h.st==='pending'&&open(h)),vis.filter(open)];
+  const pool=pools.find(p=>p.length)||[];
+  if(!pool.length&&S.skip.length){S.skip=[];return pickNext()}
+  let b=null,bd=1e9;for(const h of pool){const d=dist(S.me,h.ll);if(d<bd){bd=d;b=h}}
+  return b?b.i:null;
+}
+/* the household after the next one: the same rule as pickNext, with the next one set aside */
+function pickAfter(){const sk=S.skip.slice();S.skip.push(S.next);const r=pickNext();S.skip=sk;return r===S.next?null:r}
+function paperBadge(c){const b=$('paper');if(!b)return;b.querySelector('.pb').textContent=c;b.querySelector('.pb').hidden=!c;b.setAttribute('aria-label',c?`Households to enter from paper: ${c}`:'Households to enter from paper')}
+function skipNext(dir){if(dir<0){if(!S.skip.length)return;S.skip.pop()}else S.skip.push(S.next);refresh();const n=S.next!=null&&HH[S.next];if(n)frame([S.me,n.ll],15,18.5)}
+function tagText(h){return (h.i===S.next&&h.i!==S.sel?'Next · ':'')+h.m[0].n}
+
+/* ---------- refresh ---------- */
+function refresh(){
+  vis=HH.filter(passes);
+  if(S.sel!=null&&!passes(HH[S.sel]))S.sel=null;
+  S.next=pickNext();
+  const pin=new Set([S.sel,S.next].filter(v=>v!=null));
+  cluster.clearLayers();pinned.clearLayers();
+  const add=[];
+  HH.forEach(h=>{
+    const m=markers[h.i]||(markers[h.i]=mkMarker(h));
+    m.setIcon(icon(h));m.setZIndexOffset(h.i===S.sel?1000:h.i===S.next?900:0);
+    if(!passes(h))return;
+    if(pin.has(h.i))pinned.addLayer(m);else add.push(m);
+  });
+  cluster.addLayers(add);
+  meM.setLatLng(S.me);
+  const ti=S.sel??S.next,th=ti!=null?HH[ti]:null;
+  if(th&&th.st!=='visited'&&th.st!=='refused'){
+    route.setLatLngs([S.me,th.ll]);
+    rlab.setLatLng([(S.me[0]+th.ll[0])/2,(S.me[1]+th.ll[1])/2]).addTo(map);
+    rlab.getElement()&&(rlab.getElement().querySelector('.rl').textContent=fmtD(dist(S.me,th.ll)));
+  }else{route.setLatLngs([]);rlab.remove()}
+  const done=HH.filter(h=>h.st==='visited').length;
+  $('hv').setAttribute('aria-checked',S.hv);
+  const fc=(S.f.st!=='all')+(S.f.size!=='any')+S.f.u5;
+  
+  $('map').classList.toggle('hassel',S.sel!=null||!!S.door||!!S.place||S.ulSel!=null||S.resume!=null);
+  drawMarks();drawUL();
+  renderSheet();
+}
+
+/* ---------- camera ---------- */
+function frame(pts,minZ,maxZ){
+  const b=L.latLngBounds(pts);
+  const opts={paddingTopLeft:[45,150],paddingBottomRight:[45,sheet.offsetHeight+40],maxZoom:maxZ??19,duration:RM.matches?0:.6,animate:!RM.matches};
+  let z=map.getBoundsZoom(b,false,L.point(90,190+sheet.offsetHeight));
+  z=Math.max(minZ??0,Math.min(maxZ??19,z));
+  opts.maxZoom=z;
+  if(b.getNorthEast().equals(b.getSouthWest()))map.flyToBounds(b.pad(.0001),{...opts});else map.flyToBounds(b,opts);
+}
+const focusHH=h=>{const z=Math.max(map.getZoom(),18);frame([h.ll],z,z)};
+
+/* ---------- selection & sheet ---------- */
+let memOpen=false;
+let prevView=null;
+function select(i,fly){
+  const was=S.sel;
+  if(was==null&&i!=null)prevView={c:map.getCenter(),z:map.getZoom()};   /* remember where we were */
+  if(i!==was)S.hl=null;S.sel=i;memOpen=false;sheet.classList.remove('big');$('map').classList.remove('sheetbig');refresh();
+  if(i!=null&&fly)requestAnimationFrame(()=>focusHH(HH[i]));
+  else if(i==null&&was!=null&&prevView){const v=prevView;prevView=null;map.flyTo(v.c,v.z,{duration:RM.matches?0:.6,animate:!RM.matches})}
+}
+const I={
+  user:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5" stroke-linecap="round"/></svg>',
+  home:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>',
+  nav:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 18-7-4-7 4z" fill="currentColor"/></svg>',
+  x:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  chk:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  clock:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round"/></svg>',
+  warn:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5" stroke-linecap="round"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>',
+  pin:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>',
+  ban:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>'
+};
+const sheet=$('sheet');
+const big=()=>sheet.classList.contains('big');
+const handle=()=>`<button class="gb" aria-label="${big()?'Show less':'Show more details'}" aria-expanded="${big()}"><span class="grab"></span></button>`;
+const tgtDone=()=>TGT.filter(h=>h.st==='visited').length;
+/* ---------- at the door: location saved, then who lives here (on the phone now, or on paper) ---------- */
+const clashOf=(pg,a,b,self)=>MK.find(x=>x!==self&&x.page===pg&&x.row<=b&&(x.rowTo||x.row)>=a);
+function freeFrom(pg,a,n,self){let s0=a,c;while((c=clashOf(pg,s0,s0+n-1,self)))s0=(c.rowTo||c.row)+1;return s0}
+function renderDoor(){
+  const d=S.door,m=d.m,t=fmtT(m.ts);
+  const st=(id,lab,v,what)=>`<div class="d-f"><span id="${id}l">${lab}</span><div class="d-st"><button data-pg="${id}" data-d="-1" aria-label="${what}: one less">−</button><input id="${id}" value="${v}" inputmode="numeric" maxlength="3" aria-labelledby="${id}l"><button data-pg="${id}" data-d="1" aria-label="${what}: one more">+</button></div></div>`;
+  if(d.step==='paper'){
+    const pg=S.last.page,r0=freeFrom(pg,S.last.row+1,1,m);
+    sheet.innerHTML=`<div class="dk"><div class="d-ok">${I.chk}Location saved · ${t}</div><h2 class="d-h">Where on your paper?</h2><p class="d-p">One row per person. Enter the rows this household takes.</p>
+      <div class="d-row">${st('pgp','Page',pg,'Page')}<div class="d-f"><span>Rows</span><b class="d-n" id="pgn"></b></div></div>
+      <div class="d-row">${st('pgr','From row',r0,'From row')}${st('pgt','To row',r0,'To row')}</div>
+      <div class="d-err" id="pgerr" role="alert" hidden></div>
+      <div class="d-tip">${I.clock}<span>Tip: also write <b>${t}</b> next to these rows on your sheet. It helps match the paper to this household later.</span></div>
+      <div class="d-acts"><button class="btn sec" data-a="doorback">Back</button><button class="btn pri" data-a="doorsave">Save · next household</button></div></div>`;
+    pgSync('pgr',0);return;
+  }
+  const top=`<div class="d-top"><div class="d-ok">${I.chk}Location saved · ${t} · ± ${m.acc} m</div><button class="ib" data-a="doorclose" aria-label="Close, the household stays marked">${I.x}</button></div>`;
+  if(d.step==='ask'){
+    sheet.innerHTML=`<div class="dk ask">${top}<h2 class="d-h">Are you marking a household that isn’t on the map yet?</h2>
+    <div class="d-acts yn"><button class="btn sec" data-a="doorno">No</button><button class="btn pri" data-a="dooryes">Yes</button></div></div>`;return;
+  }
+  sheet.innerHTML=`<div class="dk">${top}
+    <h2 class="d-h">Where are you adding the details?</h2><p class="d-p">Add details about the person who lives at this household.</p>
+    <button class="btn pri d-big" data-a="doorfill">Fill details now</button>
+    <button class="btn sec d-big" data-a="doorpaper">I wrote it on paper</button></div>`;
+}
+function pgSync(changed,delta){
+  const f=$('pgr'),t=$('pgt');let a=parseInt(f.value,10),b=parseInt(t.value,10);
+  if(changed==='pgr'&&a>0){if(delta)b=Math.max(a,(b||a)+delta);else if(!(b>=a))b=a;t.value=b}   /* moving the start moves the end with it */
+  if(changed==='pgt'&&b>0&&a>0&&b<a){b=a;t.value=b}
+  const n=a>0&&b>=a?b-a+1:0;$('pgn').textContent=n?`${n} row${n===1?'':'s'} · ${n} ${n===1?'person':'people'}`:'—';
+  const pg=parseInt($('pgp').value,10),c=n&&pg>0?clashOf(pg,a,b,S.door.m):null,er=$('pgerr'),sv=sheet.querySelector('[data-a=doorsave]');
+  [f,t].forEach(x=>x.classList.toggle('bad',!!c));
+  if(c){const s0=freeFrom(pg,a,n,S.door.m);
+    er.innerHTML=`<span>Page ${pg}, ${rowsTxt(c)} ${c.rowTo&&c.rowTo!==c.row?'are':'is'} already used by another household. Rows can’t overlap.</span><button data-a="pgfix" data-s="${s0}" data-e="${s0+n-1}">Use ${n>1?`rows ${s0}–${s0+n-1}`:`row ${s0}`}</button>`;er.hidden=false}
+  else{er.hidden=true;er.innerHTML=''}
+  sv.disabled=!!c;
+}
+function walkOn(){   /* demo: you move on to the next door */
+  S.door=null;if(S.resume==null){const a=Math.random()*2*Math.PI;S.me=freeMk(off(S.me,28*Math.cos(a),28*Math.sin(a)),20)}refresh();
+}
+sheet.addEventListener('input',e=>{if(['pgp','pgr','pgt'].includes(e.target.id)){e.target.value=e.target.value.replace(/\D/g,'');e.target.classList.remove('bad');pgSync(e.target.id,0)}});
+/* Go: like map directions. The card shrinks to a walking bar, you follow the line to the house, and the household opens when you arrive */
+function startNav(h){
+  S.navSkip=new Set();S.nudge=null;S.ulSel=null;S.peek=null;S.navOpen=false;S.navMin=Infinity;
+  /* prototype: make sure the walk passes one "Not listed?" building so the suggestion can be seen */
+  const L0=dist(S.me,h.ll);
+  if(false&&L0>90){const onWay=UL.some(u=>!u.st&&[...Array(21)].some((_,k)=>hav(u.ll,[S.me[0]+(h.ll[0]-S.me[0])*k/20,S.me[1]+(h.ll[1]-S.me[1])*k/20])<18)&&hav(u.ll,h.ll)>40);
+    if(!onWay){const f=.5,c=[S.me[0]+(h.ll[0]-S.me[0])*f,S.me[1]+(h.ll[1]-S.me[1])*f],k=Math.cos(c[0]*Math.PI/180),dn=(h.ll[0]-S.me[0]),de=(h.ll[1]-S.me[1])*k,len=Math.hypot(dn,de);
+      UL.push({i:UL.length,ll:off(c,12*(-de/len),12*(dn/len)),st:null})}}
+  S.nav=h.i;if(S.sel!==h.i)select(h.i,false);else refresh();frame([S.me,h.ll],15,19)}
+function navLive(h){   /* distance + "moving away" in the trip bar, no pop-ups */
+  const d=dist(S.me,h.ll);S.navMin=Math.min(S.navMin??Infinity,d);const away=d>S.navMin+20;
+  sheet.querySelectorAll('.lvd').forEach(e=>e.textContent=fmtD(d));sheet.querySelectorAll('.lvm').forEach(e=>e.textContent=mins(d));
+  const aw=sheet.querySelector('.lvaw');if(aw)aw.hidden=!away;
+}
+function renderNav(){
+  const h=HH[S.nav],d=dist(S.me,h.ll);
+  const u=S.nudge!=null?UL[S.nudge]:null;
+  const nudge=u?`<div class="nudge" role="alert"><div class="nd-h"><span class="ulm on st"><b>?</b></span><div><b>Building with no household</b><small>On your way · ${fmtD(dist(S.me,u.ll))} away. Is there a household here?</small></div></div>
+    <div class="d-acts yn"><button class="btn sec" data-a="ulno">Not a household</button><button class="btn pri" data-a="uladd">Add household</button></div><button class="lnk2" data-a="ulskip">Keep going</button></div>`:'';
+  const away=d>(S.navMin??Infinity)+20;
+  sheet.innerHTML=nudge+`<button type="button" class="navc" data-a="navtoggle" aria-expanded="${!!S.navOpen}"><span class="nvi" aria-hidden="true">${I.home}</span><span class="nvt"><small>Walking to</small><b>${esc(h.m[0].n)}'s household</b><span><span class="lvd">${fmtD(d)}</span> · <span class="lvm">${mins(d)}</span><span class="lvaw"${away?'':' hidden'}> · moving away</span></span></span><svg class="nvch" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>${S.navOpen?'<div class="navx"><button type="button" class="lnk2" data-a="navstop">End trip</button></div>':''}${u?'':'<div class="navhint"><p><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11L11 4l8 7v9H3z"/><path d="M19 2v6M16 5h6"/></svg><span>On your way, if you find a household we missed, please add it.</span></p><button class="navlink" data-a="navadd">Add missing household</button></div>'}`;
+}
+function renderSheet(){
+  $('lmap').classList.toggle('navon',S.nav!=null);
+  if(S.place)return renderPlace();
+  if(S.door)return renderDoor();
+  if(S.nav!=null&&S.peek==null)return renderNav();
+  const h=S.peek!=null?HH[S.peek]:S.sel!=null?HH[S.sel]:null;
+  if(!h&&S.ulSel!=null){
+    sheet.innerHTML=`<div class="plc"><div class="nd-h"><span class="ulm on st"><b>?</b></span><div><b>Building with no household</b><small>${fmtD(dist(S.me,UL[S.ulSel].ll))} away. Is there a household here that isn’t on the map?</small></div></div>
+    <div class="d-acts yn"><button class="btn sec" data-a="ulno">Not a household</button><button class="btn pri" data-a="uladd">Add household</button></div></div>`;return;
+  }
+  if(!h&&S.resume!=null){
+    const t=HH[S.resume],d=dist(S.me,t.ll);
+    sheet.innerHTML=`<div class="plc"><div class="d-ok">${I.chk}Done. Back to your trip</div><h2 style="margin-top:10px">Continue to ${esc(t.m[0].n)}'s household</h2><p>${fmtD(d)} · ${mins(d)}</p>
+    <div class="d-acts yn"><button class="btn sec" data-a="resumeend">End trip</button><button class="btn pri" data-a="resume">Continue · ${fmtD(d)}</button></div></div>`;return;
+  }
+  if(!h){
+    const n=S.next!=null?HH[S.next]:null,td=tgtDone(),done=doneElig(),tot=nElig();
+    const segs=TGT.map((t,k)=>`<i class="${k<td?'on':''}"></i>`).join('');
+    const pct=Math.round(done/tot*100);
+    const pg=`<div class="pgrow"><div class="kp" role="img" aria-label="Target: ${done} of ${tot} households visited"><small>Target</small><span><b>${done}</b>/${tot} visited</span><div class="pbar"><i style="width:${pct}%"></i></div></div><div class="kp" role="img" aria-label="Today's locations: ${td} of ${TGT.length} completed"><small>Today's locations</small><span><b>${td}</b>/${TGT.length} completed</span><div class="segs">${segs}</div></div></div>`;
+    const row=n?`<div class="nx"><div class="nxt"><small>Next${n.tgt?' target':' household'} · <span class="lvd">${fmtD(dist(S.me,n.ll))}</span> away</small><b>${esc(n.m[0].n)}</b><span>${n.m.length} member${n.m.length>1?'s':''}${u5(n)?` · ${u5(n)} child${u5(n)>1?'ren':''}`:''}</span></div><button class="btn ghost" data-a="skip">Skip</button>${dist(S.me,n.ll)<=25?`<button class="btn pri" data-a="go">Deliver</button>`:`<button class="btn pri" data-a="go">Take me there</button>`}</div>`
+      :`<div class="nx"><span class="nxi done">${I.chk}</span><div class="nxt"><small style="color:var(--green)">All clear</small><b>No households left to visit</b><span>${vis.length?'Everything matching your filters is done.':'No households match your filters.'}</span></div>${vis.length?'':'<button class="btn sec" data-a="reset">Reset</button>'}</div>`;
+    const todo=TGT.filter(t=>t.st==='pending'||t.st==='revisit').sort((x,y)=>(y.i===S.next)-(x.i===S.next)||dist(S.me,x.ll)-dist(S.me,y.ll));   /* To visit = only households still to visit, next one first */
+    const list=todo.length?todo.map(t=>{const nx=t.i===S.next,near=dist(S.me,t.ll)<=25;return `<li${nx?' class="lnx"':''}><button class="tr" data-a="open-hh" data-i="${t.i}"><span class="kd k-${kind(t)}${nx?' nx1':''}"></span><span class="tn"><b>${esc(t.m[0].n)}${nx?' <em class="ntag">Next</em>':''}</b><small>${t.m.length} members · ${fmtD(dist(S.me,t.ll))}</small></span>${nx?'':`<span class="ts ${t.st==='visited'?'ok':t.st==='pending'?'td':''}">${t.st==='visited'?'Done '+t.t:t.st==='pending'?'To deliver':ST[t.st]}</span>`}</button>${nx?`<button class="btn pri lgo" data-a="go">${near?'Deliver':'Take me there'}</button>`:''}</li>`}).join(''):'<li><p class="tabe">All of today\'s households are visited.</p></li>';
+    const om=openMarks().filter(m=>m.k==='tap');   /* only households marked at the door; phone stops are not shown */
+    const mlist=om.length?`<ul class="tl">${om.map(m=>`<li><button class="tr" data-a="enter" data-m="m${m.n}"><span class="mki" aria-hidden="true">${HSV}</span><span class="tn"><b>${mkName(m)}</b><small>${mkDesc(m)}</small></span><span class="ts td">Enter details</span></button></li>`).join('')}</ul>`:'<p class="tabe">Nothing to enter. Households you write on paper show up here.</p>';
+    /* two different jobs, two tabs: To visit (the next household; pull up for the whole list) and From paper (households to enter) */
+    const big=sheet.classList.contains('big'),tab=S.tab==='paper'?'paper':'visit',left=todo.length;
+    const T=(t,l,c,hot)=>`<button role="tab" data-a="tab" data-t="${t}" aria-selected="${tab===t}">${l}${c?` <span${hot?' class="hot"':''}>${c}</span>`:''}</button>`;
+    const tabs=`<div class="tabs stabs" role="tablist">${T('visit','To visit',left)}${T('paper','From paper',om.length,1)}</div>`;
+    const body=tab==='paper'?`<div class="body sbody">${mlist}</div>`:big?`<div class="body sbody">${pg}<ul class="tl">${list}</ul></div>`:row;
+    sheet.innerHTML=handle()+tabs+body;
+  }else{
+    const d=dist(S.me,h.ll),rest=h.m.slice(1),list=S.hl>0&&h.m[S.hl]?[h.m[S.hl],...rest.filter(p=>p!==h.m[S.hl])]:rest,hd=h.m[0],k=kind(h),fp=S.hl!=null?h.m[S.hl]:null;
+    const lab={t:h.st==='revisit'?'Revisit':'To deliver',v:'Visited',x:'Refused'}[k];
+    const pill=`<span class="pill p-${k}"><i></i>${lab}${h.t?' · '+h.t:''}</span>`;
+    /* one clear action: at the house (within 25 m) you deliver; anywhere else the app takes you there */
+    const near=d<=25;
+    const pri=!near?`<button class="btn pri" data-a="${S.peek!=null?'navswitch':'nav'}">${S.peek!=null?'Take me here instead':'Take me there'} · ${fmtD(d)}</button>`:h.st==='visited'?'':`<button class="btn pri" data-a="visit">${h.st==='revisit'?'Revisit':'Deliver Intervention'}</button>`;
+    sheet.innerHTML=`${handle()}
+    <div class="dh"><div>${pill}${h.i===S.next?' <span class="pill p-t"><i></i>Next</span>':''}<h2>${esc(h.m[0].n)}</h2><p>Household head · ${hd.a} yrs · ${hd.g==='M'?'Male':hd.g==='O'?'Other':'Female'}</p><p>${h.id} · ${esc(h.addr)}</p>${h.flag?`<p class="flg">${I.warn}Location may be wrong: saved from the same spot as ${esc(h.flag)} a few minutes apart, so it was likely typed in later</p>`:''}</div><button class="ib" data-a="close" aria-label="Close household details">${I.x}</button></div>
+    <div class="body">
+      <div class="stats"><div><b>${h.m.length+(h.cnt?h.cnt.adults+h.cnt.older:0)}</b><span>Members</span></div><div><b>${u5(h)}</b><span>Eligible members</span></div><div><b class="lvd">${fmtD(d)}</b><span class="lvm">${mins(d)}</span></div></div>
+      ${rest.length?`<h3>Other members (${rest.length})</h3>`:h.cnt&&(h.cnt.adults+h.cnt.older)?'':`<h3>No other members</h3>`}
+      <ul class="mem">${list.map(p=>`<li${p===fp?' class="fnd"':''}><span class="av">${I.user}</span><div><b>${esc(pn(h,p))}${p===fp?' <span class="sim">You searched</span>':''}</b><small>${p.n?'':'No name yet · '}${p.r==='Head'?'Household head':p.r} · ${ageTxt(p)} · ${p.g==='M'?'Male':p.g==='O'?'Other':'Female'}</small></div></li>`).join('')}</ul>${h.cnt&&(h.cnt.adults+h.cnt.older)?`<p class="nf-cnt">Also ${h.cnt.adults} other adult${h.cnt.adults===1?'':'s'} and ${h.cnt.older} older child${h.cnt.older===1?'':'ren'} (5–14) · names not recorded</p>`:''}
+    </div>
+    ${pri?`<div class="acts">${pri}</div>`:''}`;
+  }
+}
+function setBig(b){
+  if(S.sel==null&&!S.door&&S.nav==null&&!b)S.tab='visit';   /* pulled down: back to the next household */   /* pulled up: the Today list unless From paper was chosen */
+  sheet.classList.toggle('big',b);$('map').classList.toggle('sheetbig',b);document.body.classList.toggle('sbig',b);renderSheet()}
+/* "You" must never hide behind the card: when the card grows, or you arrive, show you and the household above it */
+function arrive(h){S.nav=null;renderSheet();toast(`<b>You've reached ${esc(h.m[0].n)}'s household</b>`);requestAnimationFrame(()=>frame([S.me,h.ll],18,19))}
+function keepMeVisible(){
+  const p=map.latLngToContainerPoint(S.me),H=$('map').clientHeight,top=130,bot=H-sheet.offsetHeight-50;
+  if(bot-top<40)return;   /* card is pulled up full: nothing to fit */
+  if(p.y>bot||p.y<top){const target=p.y>bot?bot-20:top+20;map.panBy([0,p.y-target],{animate:!RM.matches})}
+}
+let kmT=0;new ResizeObserver(()=>{$('map').style.setProperty('--sh',sheet.offsetHeight+'px');clearTimeout(kmT);kmT=setTimeout(keepMeVisible,260)}).observe(sheet);
+/* drag the handle (or the card's header) up to see more, down to see less or close; tap the handle to toggle */
+let dg=null;
+sheet.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.gb,.pgrow,.nx,.dh'))return;
+  if(e.target.closest('button')&&!e.target.closest('.gb'))return;
+  dg={x:e.clientX,y:e.clientY,h:sheet.offsetHeight,dx:0,dy:0,gb:!!e.target.closest('.gb'),nx:false&&!!e.target.closest('.nx')&&S.sel==null&&S.nav==null};
+  sheet.setPointerCapture(e.pointerId);
+});
+sheet.addEventListener('pointermove',e=>{
+  if(!dg)return;dg.dy=e.clientY-dg.y;dg.dx=e.clientX-dg.x;
+  if(dg.nx&&(dg.sw||Math.abs(dg.dx)>10&&Math.abs(dg.dx)>Math.abs(dg.dy))){dg.sw=1;const c=sheet.querySelector('.nx');if(c)c.style.transform=`translateX(${dg.dx}px)`;return}   /* sideways: swipe between households */
+  if(Math.abs(dg.dy)<6&&!sheet.classList.contains('drag'))return;
+  sheet.classList.add('drag');
+  sheet.style.height=Math.max(70,Math.min($('map').clientHeight*.88,dg.h-dg.dy))+'px';
+});
+const endDrag=()=>{
+  if(!dg)return;const d=dg;dg=null;sheet.classList.remove('drag');sheet.style.height='';
+  if(d.sw){const c=sheet.querySelector('.nx');if(c)c.style.transform='';if(Math.abs(d.dx)>60)skipNext(d.dx<0?1:-1);return}
+  if(Math.abs(d.dy)<6){if(d.gb)setBig(!big());return}
+  if(d.dy<-30)setBig(true);
+  else if(d.dy>30){if(big())setBig(false);else if(S.sel!=null)select(null)}
+};
+sheet.addEventListener('pointerup',endDrag);sheet.addEventListener('pointercancel',endDrag);
+sheet.addEventListener('click',e=>{if(e.target.closest('.gb')&&e.detail===0)setBig(!big())});
+
+sheet.addEventListener('click',e=>{
+  const pgb=e.target.closest('[data-pg]');if(pgb){const id=pgb.dataset.pg,i=$(id),d=+pgb.dataset.d,lo=id==='pgt'?(parseInt($('pgr').value,10)||1):1;i.value=Math.max(lo,(parseInt(i.value,10)||0)+d);i.classList.remove('bad');pgSync(id,id==='pgr'?d:0);return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,h=S.sel!=null?HH[S.sel]:null;
+  if(a==='go'){const n=HH[S.next];if(dist(S.me,n.ll)<=25){select(n.i,true);visitModal(n)}else startNav(n)}   /* same rule as the household card */
+  else if(a==='skip')skipNext(1)
+  else if(a==='close'&&S.peek!=null){S.peek=null;refresh()}
+  else if(a==='close')select(null);
+  else if(a==='navswitch'){const t=HH[S.peek];S.peek=null;startNav(t)}
+  else if(a==='tab'){S.tab=b.dataset.t;setBig(S.tab==='paper')}
+  else if(a==='navtoggle'){S.navOpen=!S.navOpen;renderSheet()}
+  else if(a==='more'){memOpen=!memOpen;renderSheet()}
+  else if(a==='dir'){frame([S.me,h.ll],14,19)}
+  else if(a==='visit')visitModal(S.peek!=null?HH[S.peek]:h);
+  else if(a==='reg')regModal();
+  else if(a==='enter')regModal(b.dataset.m);
+  else if(a==='doorfill')regModal('m'+S.door.m.n);
+  else if(a==='placeno'){endPlace();if(S.resume!=null){const t=HH[S.resume];S.resume=null;startNav(t)}else refresh()}
+  else if(a==='navadd')startPlace();
+  else if(a==='ulskip'){S.navSkip.add(S.nudge);S.nudge=null;refresh()}
+  else if(a==='ulno'){const u=UL[S.nudge??S.ulSel];u.st='no';S.nudge=null;S.ulSel=null;refresh();toast('Removed. It won’t be suggested again')}
+  else if(a==='uladd'){const u=UL[S.nudge??S.ulSel];S.nudge=null;S.ulSel=null;startPlace({ll:u.ll,ul:u.i})}
+  else if(a==='resume'){const t=HH[S.resume];S.resume=null;startNav(t)}
+  else if(a==='resumeend'){S.resume=null;refresh()}
+  else if(a==='placeok'){
+    const c=map.getCenter(),acc=S.place.acc,ul=S.place.ul;endPlace();if(ul!=null)UL[ul].st='added';
+    const m={n:MK.length+1,k:'tap',ll:[c.lat,c.lng],ts:Date.now(),acc,hh:null};MK.push(m);
+    S.door={m,step:'choose'};refresh();sheet.querySelector('[data-a=doorfill]').focus()}
+  else if(a==='dooryes'){S.door.step='choose';renderSheet();sheet.querySelector('[data-a=doorfill]').focus()}
+  else if(a==='doorno'){   /* not missed: it's a household already on the map, so drop the mark and open the nearest one */
+    MK.splice(MK.indexOf(S.door.m),1);S.door=null;
+    const n=HH.filter(passes).sort((x,y)=>dist(S.me,x.ll)-dist(S.me,y.ll))[0];
+    if(n){select(n.i,true);toast(`Opened the nearest household: <b>${esc(n.m[0].n)}</b>`)}else refresh()}
+  else if(a==='doorpaper'){S.door.step='paper';renderSheet();$('pgt').select()}
+  else if(a==='doorback'){S.door.step='choose';renderSheet()}
+  else if(a==='doorclose'){toast(`<b>${mkName(S.door.m)} marked</b><br>Find it later under Households to enter from paper`);walkOn()}
+  else if(a==='pgfix'){$('pgr').value=b.dataset.s;$('pgt').value=b.dataset.e;pgSync('fix',0);sheet.querySelector('[data-a=doorsave]').focus()}
+  else if(a==='doorsave'){
+    const pg=parseInt($('pgp').value,10),rw=parseInt($('pgr').value,10),rt=parseInt($('pgt').value,10),m=S.door.m;
+    const bad=!(pg>0)?$('pgp'):!(rw>0)?$('pgr'):!(rt>=rw)?$('pgt'):null;if(bad){bad.classList.add('bad');bad.focus();return}
+    if(clashOf(pg,rw,rt,m)){pgSync('pgp',0);$('pgerr').querySelector('button').focus();return}
+    Object.assign(m,{page:pg,row:rw,rowTo:rt});S.last={page:pg,row:rt};
+    toast(`<b>Page ${pg}, ${rowsTxt(m)} saved</b><br>Enter them later from Households to enter from paper`);walkOn()}
+  else if(a==='open-hh')select(+b.dataset.i,true);
+  else if(a==='nav')startNav(h);
+  else if(a==='navstop'){S.nav=null;renderSheet()}
+  else if(a==='reset'){S.f={st:'all',size:'any',u5:false};S.hv=false;refresh()}
+});
+
+let tt=0;function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- modals ---------- */
+const modal=$('modal');let lastFocus=null;
+function openModal(html,onClick){
+  lastFocus=document.activeElement;modal.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="grab"></div>${html}</div>`;
+  modal.hidden=false;modal.onchange=null;modal.onclick=e=>{if(e.target===modal||e.target.closest('[data-m=close]'))closeModal();else onClick&&onClick(e)};
+  (modal.querySelector('[autofocus]')||modal.querySelector('button,input,select')).focus();
+}
+function closeModal(){modal.hidden=true;modal.innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+L.DomEvent.disableClickPropagation(modal);L.DomEvent.disableScrollPropagation(modal);
+
+/* ---------- Deliver Intervention: one child at a time: check eligibility, then give, then next ---------- */
+const SMCQ=[
+  {k:'sick',q:'Fever or sick today?',yes:'No SMC today. Refer to a health facility.',why:'Fever or sick'},
+  {k:'allergy',q:'Allergic to SP or AQ medicine?',yes:'No SMC. Refer to a health facility.',why:'Allergic to SP or AQ'},
+  {k:'cotrim',q:'Taking cotrimoxazole (Septrin)?',yes:'No SMC. Refer to a health facility.',why:'Taking cotrimoxazole'},
+  {k:'recent',q:'Had SMC medicine in the last 4 weeks?',yes:'No SMC today. Refer to a health facility.',why:'Had SMC less than 4 weeks ago'}];
+const ageMo=p=>p.mo!=null?p.mo:p.a===0?6:p.a*12+6;
+const ELIG_RULE='Eligible: children aged <b>3 months to 4 years</b> (3–59 months) who answer <b>No</b> to all 4 questions. Any <b>Yes</b>: refer to a health facility.';
+function visitModal(h){
+  const kids=h.m.filter(p=>ageMo(p)<60);
+  const D={h,kids,i:0,ans:{},res:[]};   /* res[i] = {st:'given'|'young'|'revisit'|'excluded'|'notgiven', why} */
+  kids.forEach((p,i)=>{if(ageMo(p)<3)D.res[i]={st:'young',why:'Under 3 months: too young for SMC'}});
+  dlIntro(D);
+}
+const dlName=(D,p)=>esc(pn(D.h,p));
+const doseOf=p=>ageMo(p)<12?'1 infant dose':'1 child dose';
+const doseAge=p=>ageMo(p)<12?'3–11 months':'1–4 years';
+function dlIntro(D){
+  const rows=D.kids.map((p,i)=>`<li><b>${dlName(D,p)}</b><span>${ageTxt(p)}</span><em class="${D.res[i]?'no':'ok'}">${D.res[i]?'Too young':'Check now'}</em></li>`).join('');
+  openModal(`<h2 id="mt">Give SMC</h2><p>${esc(D.h.m[0].n)}'s household · ${D.kids.length} child${D.kids.length>1?'ren':''} under 5</p>
+  <div class="erule">${I.chk}<span>${ELIG_RULE}</span></div>
+  <ul class="dkids">${rows}</ul>
+  <div class="mfoot"><button class="btn sec" data-d="nobody">Nobody home</button><button class="btn pri" data-d="start" autofocus>Start</button></div>`,e=>dlClick(D,e));
+}
+function dlNextIdx(D,from){for(let i=from;i<D.kids.length;i++)if(!D.res[i])return i;return -1}
+function dlChild(D){
+  const p=D.kids[D.i],a=D.ans[D.i]||(D.ans[D.i]={}),n=D.kids.length;
+  const done=SMCQ.every(q=>a[q.k]),bad=SMCQ.find(q=>a[q.k]==='yes');
+  const qs=SMCQ.map(q=>`<div class="q"><div><b>${q.q}</b><small>If yes: ${q.yes}</small></div><div class="qyn" role="group" aria-label="${q.q}"><button type="button" data-q="${q.k}" data-v="no" aria-pressed="${a[q.k]==='no'}">No</button><button type="button" data-q="${q.k}" data-v="yes" aria-pressed="${a[q.k]==='yes'}">Yes</button></div></div>`).join('');
+  let end;
+  if(bad){const ws=SMCQ.filter(q=>a[q.k]==='yes').map(q=>q.why).join(', ');
+    end=`<div class="dres bad">${I.ban}<div><b>Not eligible · Refer to a health facility</b><span>Reason: ${ws}. Tell the caregiver to take ${dlName(D,p)} to the nearest health facility today.</span></div></div><div class="mfoot"><button class="btn pri" data-d="refer">Referred · ${dlNextIdx(D,D.i+1)<0?'Finish':'Next child'}</button></div>`}
+  else if(done)end=`<div class="dres ok">${I.chk}<div><b>Eligible · Give ${doseOf(p)}</b><span>Dose for ${doseAge(p)}</span></div></div><div class="mfoot"><button class="btn sec" data-d="notgiven">Not given</button><button class="btn pri" data-d="given">Given</button></div>`;
+  else end=`<p class="dwait">Answer all 4 to see if ${dlName(D,p)} can get SMC.</p>`;
+  openModal(`<div class="dhd"><small>Child ${D.kids.filter((q,j)=>!(D.res[j]&&D.res[j].st==='young')).indexOf(p)+1} of ${D.kids.filter((q,j)=>!(D.res[j]&&D.res[j].st==='young')).length} to check</small><h2 id="mt">${dlName(D,p)}</h2><p>${ageTxt(p)} · ${p.g==='M'?'Male':'Female'} · ${p.u1?'<b class="u1">Check the baby is at least 3 months old</b>':'age ✓ eligible'}</p></div>
+  <div class="erule sm">${I.chk}<span>${ELIG_RULE}</span></div>${qs}${end}`,e=>dlClick(D,e));
+  if(done)modal.querySelector('.dres')?.scrollIntoView({block:'nearest'});
+}
+function dlWhy(D){
+  openModal(`<h2 id="mt">Why wasn’t it given?</h2><p>${dlName(D,D.kids[D.i])}</p>
+  <button class="opt" data-w="Child not home"><span><b>Child not home</b><small>Comes back to Revisit</small></span></button>
+  <button class="opt" data-w="Caregiver refused"><span><b>Caregiver refused</b></span></button>
+  <button class="opt" data-w="Vomited"><span><b>Vomited within 30 minutes</b><small>Give the dose again</small></span></button>
+  <div class="mfoot"><button class="btn sec" data-d="back">Back</button></div>`,e=>dlClick(D,e));
+}
+function dlSum(D){
+  const lab={given:'Given',young:'Too young',referred:'Referred',notgiven:'Not given'};
+  const rows=D.kids.map((p,i)=>{const r=D.res[i];return `<li><b>${dlName(D,p)}</b><span>${r.why||doseOf(p)}</span><em class="${r.st==='given'?'ok':r.st==='referred'?'rf':r.st==='notgiven'?'rv':'no'}">${lab[r.st]}</em></li>`}).join('');
+  const g=D.res.filter(r=>r.st==='given').length,rf=D.res.filter(r=>r.st==='referred').length,el=D.res.filter(r=>r.st!=='young'&&r.st!=='referred').length;
+  openModal(`<h2 id="mt">${g} of ${el} eligible given${rf?` · ${rf} referred`:''}</h2><p>${esc(D.h.m[0].n)}'s household</p><ul class="dkids">${rows}</ul>
+  <div class="mfoot"><button class="btn pri" data-d="finish" autofocus>Done</button></div>`,e=>dlClick(D,e));
+}
+function dlClick(D,e){
+  const qb=e.target.closest('[data-q]');
+  if(qb){(D.ans[D.i]||(D.ans[D.i]={}))[qb.dataset.q]=qb.dataset.v;const y=modal.querySelector('.mbox').scrollTop;dlChild(D);modal.querySelector('.mbox').scrollTop=y;if(SMCQ.every(q=>D.ans[D.i][q.k]))modal.querySelector('.dres')?.scrollIntoView({block:'nearest'});return}
+  const w=e.target.closest('[data-w]');
+  if(w){if(w.dataset.w==='Vomited'){D.vom=true;openModal(`<h2 id="mt">Give the dose again</h2><p>${dlName(D,D.kids[D.i])} vomited within 30 minutes. Give ${doseOf(D.kids[D.i])} again.</p>
+      <div class="mfoot"><button class="btn sec" data-d="vomno">Couldn’t give it</button><button class="btn pri" data-d="vomyes" autofocus>Given again</button></div>`,ev=>dlClick(D,ev));return}
+    D.res[D.i]={st:'notgiven',why:w.dataset.w};return dlAdvance(D)}
+  const b=e.target.closest('[data-d]');if(!b)return;const a=b.dataset.d;
+  if(a==='nobody'){closeModal();record(D.h,'revisit');return}
+  if(a==='start'){const i=dlNextIdx(D,0);if(i<0)return dlSum(D);D.i=i;return dlChild(D)}
+  if(a==='given'){D.res[D.i]={st:'given'};return dlAdvance(D)}
+  if(a==='vomyes'){D.res[D.i]={st:'given',why:'Vomited, given again'};return dlAdvance(D)}
+  if(a==='vomno'){D.res[D.i]={st:'notgiven',why:'Vomited, not given again'};return dlAdvance(D)}
+  if(a==='notgiven')return dlWhy(D);
+  if(a==='back')return dlChild(D);
+  if(a==='refer'){D.res[D.i]={st:'referred',why:'Referred: '+SMCQ.filter(q=>D.ans[D.i][q.k]==='yes').map(q=>q.why).join(', ')};return dlAdvance(D)}
+  if(a==='finish'){closeModal();D.h.smc=D.res;const g=D.res.some(r=>r.st==='given');
+    /* household status: any child still to come back for -> Revisit; else any dose given -> Visited; else refused -> Refused */
+    const back=D.res.some(r=>r.st==='notgiven'&&r.why!=='Caregiver refused');
+    record(D.h,back?'revisit':g?'visited':D.res.some(r=>r.why==='Caregiver refused')?'refused':'visited')}
+}
+function dlAdvance(D){const i=dlNextIdx(D,D.i+1);if(i<0)return dlSum(D);D.i=i;dlChild(D)}
+function visitModalOld(h){
+  openModal(`<h2 id="mt">Record visit</h2><p>${esc(h.m[0].n)} · ${h.id} · ${h.m.length} members</p>
+  <button class="opt" data-o="visited"><span class="ic" style="background:#e3f2ea;color:var(--green)">${I.chk}</span><span><b>Visited</b><small>Household reached and served</small></span></button>
+  <button class="opt" data-o="revisit"><span class="ic" style="background:#fdf0dc;color:var(--amber)">${I.clock}</span><span><b>Nobody home</b><small>Keep on the map to revisit later</small></span></button>
+  <button class="opt" data-o="refused"><span class="ic" style="background:#eeefef;color:#4b5256">${I.ban}</span><span><b>Refused</b><small>Household declined the visit</small></span></button>
+  <div class="mfoot"><button class="btn sec" data-m="close">Cancel</button></div>`,e=>{
+    const o=e.target.closest('[data-o]');if(!o)return;closeModal();record(h,o.dataset.o);
+  });
+}
+function record(h,st){
+  const now=new Date();h.st=st;h.t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const onTrip=S.nav!=null&&S.peek===h.i;
+  if(onTrip){S.peek=null;refresh();toast(`<b>Visit recorded</b><br>Continuing to ${esc(HH[S.nav].m[0].n)}'s household`);return}
+  S.me=freeSpot(h.ll,30);S.sel=null;prevView=null;S.skip=[];refresh();
+  const done=doneElig(),tot=nElig(),n=S.next!=null?HH[S.next]:null;
+  const msg=st==='visited'?`<b>Visit recorded</b> · ${h.tgt?`${tgtDone()}/${TGT.length} locations today · ${done}/${tot} target`:`${done}/${tot} target`}`:st==='revisit'?'<b>Marked for revisit</b>':'<b>Marked as refused</b>';
+  toast(msg+(n?`<br>Next up: ${esc(n.m[0].n)}, ${fmtD(dist(S.me,n.ll))}`:''));
+  if(n)frame([S.me,n.ll],15,18.5);
+}
+
+function filterModal(){
+  const seg=(k,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${S.f[k]===v}">${l}</button>`).join('')}</div>`;
+  const body=()=>`<h2 id="mt">Filters</h2><p>Changes apply to the map as you go.</p>
+   <div class="frow"><label for="fhv">Hide visited households</label><input class="sw" type="checkbox" id="fhv" ${S.hv?'checked':''}></div>
+   <div class="fsec"><span class="flab">Visit status</span>${seg('st',[['all','All'],['pending','Not visited'],['revisit','Revisit'],['visited','Visited'],['refused','Refused']])}</div>
+   <div class="fsec"><span class="flab">Household size</span>${seg('size',[['any','Any'],['s','1–3'],['m','4–6'],['l','7+']])}</div>
+   <div class="frow"><label for="fu5">Has children under 5</label><input class="sw" type="checkbox" id="fu5" ${S.f.u5?'checked':''}></div>
+   <div class="mfoot"><button class="btn sec" data-f="reset">Reset</button><button class="btn pri" data-m="close">Show ${HH.filter(passes).length}</button></div>`;
+  const redraw=fb=>{const id=fb&&fb.id,k=fb&&fb.dataset&&fb.dataset.k,v=fb&&fb.dataset&&fb.dataset.v;
+    modal.querySelector('.mbox').innerHTML='<div class="grab"></div>'+body();
+    const f=id?$(id):k?modal.querySelector(`[data-k="${k}"][data-v="${v}"]`):modal.querySelector('[data-f]');f&&f.focus()};
+  openModal(body(),e=>{
+    const b=e.target.closest('[data-k],[data-f]');if(!b)return;
+    if(b.dataset.f==='reset'){S.f={st:'all',size:'any',u5:false};S.hv=false}else S.f[b.dataset.k]=b.dataset.v;
+    refresh();redraw(b);
+  });
+  modal.onchange=e=>{if(e.target.id==='fhv')S.hv=e.target.checked;if(e.target.id==='fu5')S.f.u5=e.target.checked;refresh();redraw(e.target)};
+}
+
+/* ---------- register household: full-screen quick form ---------- */
+const regEl=$('reg');
+const IDT=['National ID','Voter card','Passport','Birth cert','None'],REL=['Spouse','Child','Parent','Sibling','Other'];
+const GEN={Female:'F',Male:'M',Other:'O'};
+let rfN=0,rfLoc=null,rfTimer=0,rfDirty=false,rfSrc='here',rfMap=null,rfPin=null;
+const today=()=>new Date().toISOString().slice(0,10);
+const yrs=d=>{const b=new Date(d+'T00:00'),n=new Date();let y=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))y--;return y};
+const chev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const chipsH=(k,opts,sel,lab)=>`<div class="rch" role="radiogroup" aria-label="${lab}" data-k="${k}">${opts.map(o=>`<button type="button" role="radio" aria-checked="${o===sel}" data-v="${o}">${o}</button>`).join('')}</div>`;
+function personH(k,head){
+  const id=x=>`rf${k}${x}`;
+  const body=`<label class="fld"><span>Name *</span><input name="fn" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="next" placeholder="Full name"></label>
+    <div class="fq"><div class="flab"><span>Gender *</span></div>${chipsH('g',['Female','Male','Other'],'','Gender')}</div>
+    <div class="fq"><div class="flab"><span class="adl">Age *</span><div class="mini" role="group" aria-label="Enter age or date of birth"><button type="button" data-ad="age" aria-pressed="true">Age</button><button type="button" data-ad="dob" aria-pressed="false">Date of birth</button></div></div>
+      <span class="sfx"><input name="age" type="number" inputmode="numeric" min="0" max="120" aria-label="Age in years" enterkeyhint="next"><em>years</em></span>
+      <input name="dob" type="date" max="${today()}" aria-label="Date of birth" hidden>
+      <small class="hint" aria-live="polite"></small></div>
+    ${head?`<label class="fld"><span>Mobile number <i class="opt-t">optional</i></span><span class="sfx pre"><b>+258</b><input name="ph" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="next"></span></label>`:''}
+    <div class="fq"><div class="flab"><span>ID type</span></div>${chipsH('idt',IDT,head?'National ID':'None','ID type')}</div>
+    <label class="fld idn"${head?'':' hidden'}><span>ID number *</span><input name="idn" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>`;
+  if(head)return `<div class="pc head" data-p="0">${body}</div>`;
+  return `<div class="pc mc open" data-p="${k}"><div class="pc-top"><button type="button" class="pc-sum" aria-expanded="true" aria-controls="${id('b')}"><span class="pav">${k+1}</span><span class="pc-t"><b>New member</b><small>Filling in…</small></span>${chev}</button><button type="button" class="pc-x" data-rm aria-label="Remove this member">${I.x}</button></div><div class="pc-body" id="${id('b')}">${body}</div></div>`;
+}
+function readP(el){
+  const v=n=>{const i=el.querySelector(`[name="${n}"]`);return i?i.value.trim():''};
+  const c=k=>{const b=el.querySelector(`[data-k="${k}"] [aria-checked=true]`);return b?b.dataset.v:''};
+  const mode=el.querySelector('[data-ad][aria-pressed=true]').dataset.ad,dob=v('dob'),age=v('age');
+  const a=mode==='dob'?(dob?yrs(dob):NaN):(age===''?NaN:Math.floor(+age));
+  return{fn:v('fn'),g:c('g'),rel:c('rel'),mode,age,dob,a,idt:c('idt'),idn:v('idn'),ph:v('ph')};
+}
+const okAge=a=>!isNaN(a)&&a>=0&&a<=120;
+function hint(el){
+  const p=readP(el),h=el.querySelector('.hint');let t='';
+  if(okAge(p.a)){t=p.mode==='age'?`Born around ${new Date().getFullYear()-p.a}`:`${p.a} year${p.a===1?'':'s'} old`;if(p.a<5)t+=' · <span class="u5">Under 5</span>'}
+  h.innerHTML=t;
+}
+function summarize(el){
+  const p=readP(el),nm=p.fn,bits=[p.g,okAge(p.a)?p.a+' yrs':''].filter(Boolean);
+  const inc=!p.fn||!p.g||!okAge(p.a)||(p.idt!=='None'&&!p.idn);
+  el.querySelector('.pc-t b').textContent=nm||'New member';
+  el.querySelector('.pc-t small').textContent=el.classList.contains('open')?'Filling in…':inc?'Incomplete · tap to finish':bits.join(' · ');
+  el.querySelector('.pav').textContent=nm?nm.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase():el.dataset.p*1+1;
+  el.classList.toggle('inc',inc&&!el.classList.contains('open'));
+}
+function setOpen(el,o){el.classList.toggle('open',o);el.querySelector('.pc-sum').setAttribute('aria-expanded',o);summarize(el)}
+function updCount(){
+  const n=regEl.querySelectorAll('.pc.mc').length;$('rfmc').textContent=n;$('rfct').textContent=` · ${n+1} ${n?'people':'person'}`;
+  $('rfnm').hidden=n>0;
+}
+function capture(){
+  clearTimeout(rfTimer);rfLoc=null;paintLoc();
+  /* the phone's GPS where the worker is standing now: typing from one spot gives the same point (±2–3 steps) every time */
+  rfTimer=setTimeout(()=>{if(rfSrc!=='here')return;rfLoc={ll:off(S.me,9+Math.random()*2.5,7+Math.random()*2.5),acc:3+Math.round(Math.random()**1.6*20)};paintLoc()},1400);
+}
+function locH(){
+  const om=openMarks();
+  const row=(v,ic,b,s)=>`<button type="button" class="lo" role="radio" aria-checked="false" data-lo="${v}">${ic}<span class="lot"><b>${b}</b><small>${s}</small></span></button>`;
+  return `<section class="card" id="rflc" aria-labelledby="rflh"><h3 id="rflh"><span class="pav" aria-hidden="true">${I.pin}</span>Where is this household?</h3>
+    <p class="noms">${om.length?'Pick the household you marked at the door. They are in the order you visited.':'No marked households left today. Use your current location only if you are standing at the household.'}</p>
+    <div class="lop" role="radiogroup" aria-labelledby="rflh">
+      ${om.map((m,k)=>row('m'+m.n,`<span class="mkn${m.k==='stop'?' stop':''}">${m.n}</span>`,mkName(m)+(k===0?'<span class="nxtg">Next in your list</span>':''),mkDesc(m))).join('')}
+      ${row('here',`<span class="mkn ic">${I.home}</span>`,"I'm at the household now",'Use my current location')}
+      ${row('map',`<span class="mkn ic">${I.pin}</span>`,'Place it on the map','Tap the roof of the household’s home')}
+    </div>
+    <div class="lsub" id="rfhere" hidden><div class="loc-r"><div class="loc-t"><b>Current location</b><small id="rfc"></small></div><span class="acc" id="rfacc" role="status"></span></div>
+      <div class="loc-f" id="rflf"><span></span><button type="button" class="tbtn" data-r="recap"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Re-capture</button></div></div>
+    <div class="wbox" id="rfwarn" role="status" hidden></div>
+    <div class="lsub" id="rfmapw" hidden><div id="rfmap" class="rfmap" aria-label="Map: tap the household"></div></div>
+  </section>`;
+}
+function setLoc(v){
+  rfSrc=v;clearTimeout(rfTimer);
+  regEl.querySelectorAll('[data-lo]').forEach(b=>b.setAttribute('aria-checked',b.dataset.lo===v));
+  const card=$('rflc');card.classList.remove('err');const em=card.querySelector('.emsg');em&&em.remove();
+  $('rfhere').hidden=v!=='here';$('rfmapw').hidden=v!=='map';$('rfwarn').hidden=true;
+  if(/^m\d/.test(v)){const m=MK.find(x=>'m'+x.n===v);rfLoc={ll:m.ll,acc:m.acc}}
+  else if(v==='here')capture();
+  else{
+    rfLoc=rfPin?{ll:rfPin.slice(),acc:null}:null;
+    if(!rfMap){
+      rfMap=L.map('rfmap',{zoomControl:false,attributionControl:false,maxZoom:20}).setView(S.me,18);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20}).addTo(rfMap);
+      const pm=L.marker(S.me,{interactive:false,icon:L.divIcon({className:'pinw',iconSize:[0,0],html:`<svg class="pin" width="30" height="38" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29s-10-8.6-10-17a10 10 0 0 1 20 0c0 8.4-10 17-10 17z" fill="#C84C0E" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="#fff"/></svg>`})});
+      rfMap.on('click',e=>{rfPin=[e.latlng.lat,e.latlng.lng];rfLoc={ll:rfPin.slice(),acc:null};pm.setLatLng(rfPin).addTo(rfMap);const c=$('rflc');c.classList.remove('err');const m=c.querySelector('.emsg');m&&m.remove()});
+    }
+    setTimeout(()=>rfMap&&rfMap.invalidateSize(),0);
+  }
+}
+function paintLoc(){
+  const t=$('rfacc');if(!t)return;const c=$('rfc'),f=$('rflf');
+  const card=t.closest('.card');card.classList.remove('err');const em=card.querySelector('.emsg');em&&em.remove();
+  $('rfwarn').hidden=true;
+  if(!rfLoc){t.className='acc a-wait';t.innerHTML='<i></i>Locating…';c.textContent='Getting a GPS fix…';f.firstElementChild.textContent='Hold still for a moment';f.classList.remove('warn');return}
+  const ss=sameSpot(rfLoc.ll);
+  if(ss){const w=$('rfwarn'),mn=Math.max(1,Math.round((Date.now()-ss.ts)/60000));w.innerHTML=`${I.warn}<span>You saved ${esc(ss.id)} from this same spot ${mn} min ago. If you're entering from your paper sheet, pick the household from your marks above.</span>`;w.hidden=false}
+  const a=rfLoc.acc,k=a<=8?['good','High']:a<=15?['fair','Medium']:['poor','Low'];
+  t.className='acc a-'+k[0];t.innerHTML=`<i></i>± ${a} m · ${k[1]}`;
+  c.textContent=rfLoc.ll.map(x=>x.toFixed(5)).join(', ');
+  f.firstElementChild.textContent=k[0]==='poor'?'Low accuracy: step outside and re-capture':k[0]==='fair'?'Usable. Re-capture outdoors for better accuracy':'Good fix at the household';
+  f.classList.toggle('warn',k[0]==='poor');
+}
+/* ---------- household form (same as the blue prototype): head, children under 5 by name, everyone else as a number ---------- */
+let NF=null;
+const KA=['<1','1','2','3','4'];
+const nfSeg=(attr,opts,val,label,i)=>`<div class="rch" role="radiogroup" aria-label="${label}">${opts.map(([v,l])=>`<button type="button" role="radio" ${attr}="${v}"${i!=null?` data-i="${i}"`:''} aria-checked="${val===v}">${l}</button>`).join('')}</div>`;
+const nfSur=()=>{const w=NF.head.n.trim().split(/\s+/);return w.length>1?w[w.length-1]:''};
+const nfPeople=()=>1+NF.kids.length+NF.adults+NF.older;
+function regModal(pre){
+  closeResults();
+  const om=openMarks(),mk=MK.find(m=>'m'+m.n===pre&&!m.hh)||null;
+  const atDoor=!!(S.door&&mk&&S.door.m===mk);
+  NF={mk,ll:mk?mk.ll:S.me.slice(),acc:mk?mk.acc:5,atDoor,head:{n:'',s:'',a:'',ph:'',idt:'',idn:''},more:{ph:false,id:false},kids:[],adults:0,older:0};
+  regEl.dataset.v='2';
+  const sub=atDoor?'Filling in at the door':mk&&mk.page?`From your paper sheet · Page ${mk.page}, ${rowsTxt(mk)}`:'From your paper sheet';
+  regEl.innerHTML=`<header class="bar rfh"><button type="button" class="ib" data-n="close" aria-label="Close form">${I.x}</button><h1>New household<small>${sub}</small></h1></header>
+  <div class="rfw"><div class="rfb">
+    <section class="card"><div class="nf-loc"><div class="nf-mini" id="nfmini" aria-hidden="true"></div><div><b>Location saved</b><small>${mk?`Marked at ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Your location now · ± ${NF.acc} m`}</small><span class="nf-ok">${I.chk}${atDoor?'Saved':'No need to be there now'}</span></div></div></section>
+    <section class="card"><h3>Head of household</h3><div id="nfhd"></div></section>
+    <section class="card"><h3>Children under 5 <span class="nf-tag">Get the medicine</span></h3><div id="nfkd"></div>
+      <button type="button" class="addm" data-n="addk"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add child under 5</button></section>
+    <section class="card"><h3>Everyone else in the household</h3><p class="noms">Just the number. No names needed.</p><div id="nfcd"></div></section>
+    <div class="nf-err" id="nferr" role="alert" hidden></div>
+  </div><div class="rff nf-foot"><div class="nf-tot" id="nftot"></div><button type="button" class="btn pri" data-n="save">${atDoor?'Save household':'Save'}</button></div></div>`;
+  regEl.hidden=false;nfHead();nfKids();nfCounts();
+  if(rfMap){rfMap.remove();rfMap=null}
+  rfMap=L.map('nfmini',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,keyboard:false,boxZoom:false}).setView(NF.ll,17);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20}).addTo(rfMap);
+  L.circleMarker(NF.ll,{radius:7,color:'#fff',weight:2.5,fillColor:'#C84C0E',fillOpacity:1}).addTo(rfMap);
+  setTimeout(()=>rfMap&&rfMap.invalidateSize(),0);
+  regEl.querySelector('[data-f=hn]').focus();
+}
+function nfHead(){
+  const h=NF.head;
+  $('nfhd').innerHTML=`<label class="fld"><span>Name</span><input data-f="hn" value="${esc(h.n)}" placeholder="First and last name" autocapitalize="words" autocomplete="off"></label>
+    <div class="fld"><span>Sex</span>${nfSeg('data-hs',[['F','Female'],['M','Male']],h.s,'Head of household sex')}</div>
+    <label class="fld"><span>Age</span><span class="sfx"><input data-f="ha" value="${esc(h.a)}" inputmode="numeric" maxlength="3" placeholder="0"><em>years</em></span></label>
+    ${NF.more.ph?`<label class="fld"><span>Mobile number <i class="nf-opt">optional</i></span><span class="sfx pre"><b>+258</b><input data-f="hph" value="${esc(h.ph)}" inputmode="tel" autocomplete="off"></span></label>`:''}
+    ${NF.more.id?`<div class="fld"><span>ID <i class="nf-opt">optional</i></span>${nfSeg('data-idt',[['National ID','National ID'],['Voter card','Voter card'],['Birth cert','Birth cert']],h.idt,'ID type')}<input data-f="hidn" value="${esc(h.idn)}" placeholder="ID number" autocapitalize="characters" autocomplete="off" class="nf-idn"></div>`:''}
+    <div class="nf-links">${NF.more.ph?'':`<button type="button" data-n="mph">+ Mobile number</button>`}${NF.more.id?'':`<button type="button" data-n="mid">+ ID</button>`}</div>`;
+}
+function nfKids(){
+  const sn=nfSur();
+  $('nfkd').innerHTML=NF.kids.length?NF.kids.map((k,i)=>`<div class="nf-kid">
+    <div class="nf-kt"><label class="fld" style="flex:1;margin:0"><span>Child ${i+1} name</span><input data-f="kn" data-i="${i}" value="${esc(k.n)}" placeholder="${sn?'First name · '+esc(sn)+' is added':'First and last name'}" autocapitalize="words" autocomplete="off"></label><button type="button" class="ib nf-rm" data-n="rmk" data-i="${i}" aria-label="Remove child ${i+1}">${I.x}</button></div>
+    <div class="fld"><span>Sex</span>${nfSeg('data-ks',[['F','Female'],['M','Male']],k.s,'Child '+(i+1)+' sex',i)}</div>
+    <div class="fld" style="margin:0"><span>Age in years</span>${nfSeg('data-ka',KA.map(v=>[v,v]),k.a,'Child '+(i+1)+' age',i)}</div></div>`).join(''):'<p class="noms">None yet. Leave empty if there are no children under 5.</p>';
+}
+const nfStp=(k,lab,sub)=>`<div class="nf-stp"><div><b>${lab}</b><small>${sub}</small></div><div class="nf-stc"><button type="button" data-st="${k}" data-d="-1" aria-label="One less: ${lab}" ${NF[k]?'':'disabled'}>−</button><output aria-live="polite" aria-label="${lab}">${NF[k]}</output><button type="button" data-st="${k}" data-d="1" aria-label="One more: ${lab}">+</button></div></div>`;
+function nfCounts(){$('nfcd').innerHTML=nfStp('adults','Other adults','15 years and older')+nfStp('older','Older children','5 to 14 years');nfTot()}
+function nfTot(){const k=NF.kids.length,n=nfPeople();$('nftot').innerHTML=`<b>${n}</b> ${n===1?'person':'people'}${k?` · <b>${k}</b> under 5`:''}`}
+function nfClose(){if(rfMap){rfMap.remove();rfMap=null}regEl.hidden=true;regEl.innerHTML='';delete regEl.dataset.v;NF=null}
+regEl.addEventListener('input',e=>{
+  if(regEl.dataset.v!=='2')return;const f=e.target.dataset.f;if(!f)return;e.target.classList.remove('bad');if(!regEl.querySelector('.bad'))$('nferr').hidden=true;
+  if(f==='hn'){NF.head.n=e.target.value;const sn=nfSur();regEl.querySelectorAll('[data-f=kn]').forEach(x=>x.placeholder=sn?'First name · '+sn+' is added':'First and last name')}
+  else if(f==='ha'){e.target.value=e.target.value.replace(/\D/g,'');NF.head.a=e.target.value}
+  else if(f==='hph')NF.head.ph=e.target.value;else if(f==='hidn')NF.head.idn=e.target.value;
+  else if(f==='kn')NF.kids[+e.target.dataset.i].n=e.target.value;
+});
+/* typing just a first name for a child: the head's surname is added */
+regEl.addEventListener('focusout',e=>{
+  if(regEl.dataset.v!=='2'||e.target.dataset.f!=='kn')return;const v=e.target.value.trim(),sn=nfSur();
+  if(v&&sn&&!/\s/.test(v)){e.target.value=v+' '+sn;NF.kids[+e.target.dataset.i].n=e.target.value}
+});
+regEl.addEventListener('keydown',e=>{if(regEl.dataset.v==='2'&&e.key==='Escape')nfClose()});
+regEl.addEventListener('click',e=>{
+  if(regEl.dataset.v!=='2')return;
+  const rb=e.target.closest('[data-hs],[data-ks],[data-ka],[data-idt]');
+  if(rb){const g=rb.parentElement;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===rb));g.classList.remove('bad');
+    if(rb.dataset.hs)NF.head.s=rb.dataset.hs;else if(rb.dataset.idt)NF.head.idt=rb.dataset.idt;
+    else{const k=NF.kids[+rb.dataset.i];if(rb.dataset.ks)k.s=rb.dataset.ks;else k.a=rb.dataset.ka}
+    if(!regEl.querySelector('.bad'))$('nferr').hidden=true;return}
+  const st=e.target.closest('[data-st]');
+  if(st){const k=st.dataset.st;NF[k]=Math.max(0,NF[k]+(+st.dataset.d));nfCounts();regEl.querySelector(`[data-st="${k}"][data-d="${st.dataset.d}"]`)?.focus();return}
+  const b=e.target.closest('[data-n]');if(!b)return;const a=b.dataset.n;
+  if(a==='close')nfClose();
+  else if(a==='mph'){NF.more.ph=true;nfHead();regEl.querySelector('[data-f=hph]').focus()}
+  else if(a==='mid'){NF.more.id=true;nfHead();regEl.querySelector('[data-idt]').focus()}
+  else if(a==='addk'){NF.kids.push({n:'',s:'',a:''});nfKids();nfTot();regEl.querySelector(`[data-f=kn][data-i="${NF.kids.length-1}"]`).focus()}
+  else if(a==='rmk'){NF.kids.splice(+b.dataset.i,1);nfKids();nfTot()}
+  else if(a==='save')nfSave();
+});
+function nfSave(){
+  const er=$('nferr'),h=NF.head;let first=null;const bad=el=>{el.classList.add('bad');first=first||el};
+  if(!h.n.trim())bad(regEl.querySelector('[data-f=hn]'));
+  if(!h.s)bad(regEl.querySelector('[data-hs]').parentElement);
+  if(h.a===''||+h.a<12||+h.a>120)bad(regEl.querySelector('[data-f=ha]'));
+  NF.kids.forEach((k,i)=>{if(!k.n.trim())bad(regEl.querySelector(`[data-f=kn][data-i="${i}"]`));if(!k.s)bad(regEl.querySelector(`[data-ks][data-i="${i}"]`).parentElement);if(!k.a)bad(regEl.querySelector(`[data-ka][data-i="${i}"]`).parentElement)});
+  if(first){er.textContent=h.a!==''&&(+h.a<12||+h.a>120)?'Check the head of household’s age (12 to 120). Fill in the boxes marked in red.':'Fill in the boxes marked in red.';er.hidden=false;first.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});(first.matches('input')?first:first.querySelector('button')).focus();return}
+  const mk=NF.mk,i=HH.length;
+  const m=[{n:h.n.trim().replace(/\s+/g,' '),g:h.s,a:+h.a,r:'Head',ph:h.ph,idt:h.idt,idn:h.idn},...NF.kids.map(k=>k.a==='<1'?{n:k.n.trim(),g:k.s,a:0,mo:6,u1:true,r:'Child'}:{n:k.n.trim(),g:k.s,a:+k.a,r:'Child'})];
+  const addr=mk?`${mk.page?`Paper page ${mk.page}, ${rowsTxt(mk)} · `:''}Marked ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Entered on the spot · GPS ± ${NF.acc} m`;
+  const hh={i,id:'HH-'+(1001+i),ll:NF.ll,zone:'New',addr,m,cnt:{adults:NF.adults,older:NF.older},st:'pending',t:'',add:true,src:mk?'mark':'here',ts:Date.now()};
+  if(mk)mk.hh=hh.id;
+  const wasDoor=NF.atDoor;nfClose();
+  if(wasDoor&&S.door){S.door=null}
+  HH.push(hh);
+  const msg=`<b>Saved ${hh.id}</b> · ${esc(m[0].n)} · ${1+NF_people(hh)} ${1+NF_people(hh)===1?'person':'people'}`;
+  if(S.resume!=null||!elig(hh)){refresh();toast(msg+(elig(hh)?'':'<br>No children under 5, so it isn’t shown on the map'));return}
+  S.sel=i;refresh();focusHH(hh);toast(msg+(u5(hh)?`<br>${u5(hh)} child${u5(hh)>1?'ren':''} can get SMC`:''));
+}
+const NF_people=hh=>hh.m.length-1+(hh.cnt?hh.cnt.adults+hh.cnt.older:0);
+function regModalOld(pre){
+  rfN=0;rfDirty=false;rfPin=null;if(rfMap){rfMap.remove();rfMap=null}closeResults();
+  regEl.innerHTML=`<header class="bar rfh"><button type="button" class="ib" data-r="back" aria-label="Close form">${I.x}</button><h1>New household<small>Fields marked * are required</small></h1></header>
+  <form class="rfw" id="rfw" novalidate><div class="rfb" id="rfb">
+    ${locH()}
+    <section class="card" aria-labelledby="rfhh"><h3 id="rfhh"><span class="pav" aria-hidden="true">${I.user}</span>Household head</h3>${personH(0,true)}</section>
+    <section class="card" aria-labelledby="rfmh"><h3 id="rfmh">Other members <span class="cnt" id="rfmc">0</span></h3><p class="noms" id="rfnm">Add everyone who lives in this household.</p><div id="rfml"></div>
+      <button type="button" class="addm" data-r="add"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add member</button></section>
+  </div><div class="rff"><button class="btn pri">Register household<span id="rfct"> · 1 person</span></button></div></form>`;
+  regEl.hidden=false;
+  const om=openMarks();setLoc(pre&&MK.some(m=>'m'+m.n===pre&&!m.hh)?pre:om.length?'m'+om[0].n:'here');
+  regEl.querySelector('[name=fn]').focus();
+}
+function closeReg(force){
+  if(!force&&rfDirty){
+    openModal(`<h2 id="mt">Discard this household?</h2><p>What you've entered will be lost.</p><div class="mfoot"><button class="btn sec" data-m="close" autofocus>Keep editing</button><button class="btn pri" data-d="1">Discard</button></div>`,e=>{if(e.target.closest('[data-d]')){closeModal();closeReg(true)}});
+    return;
+  }
+  clearTimeout(rfTimer);if(rfMap){rfMap.remove();rfMap=null}regEl.hidden=true;regEl.innerHTML='';
+}
+function addMember(){
+  const l=$('rfml');l.querySelectorAll('.pc.mc.open').forEach(el=>setOpen(el,false));
+  const k=++rfN;
+  l.insertAdjacentHTML('beforeend',personH(k,false));
+  const el=l.lastElementChild;updCount();rfDirty=true;
+  el.scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});el.querySelector('[name=fn]').focus({preventScroll:true});
+}
+function validate(){
+  let first=null;
+  regEl.querySelectorAll('.err').forEach(e=>{e.classList.remove('err');const m=e.querySelector('.emsg');m&&m.remove()});
+  const bad=(w,msg)=>{w.classList.add('err');w.insertAdjacentHTML('beforeend',`<span class="emsg">${msg}</span>`);if(!first)first=w;const pc=w.closest('.pc.mc');if(pc&&!pc.classList.contains('open'))setOpen(pc,true)};
+  const ppl=[...regEl.querySelectorAll('.pc')].map(el=>{
+    const p=readP(el),f=n=>el.querySelector(`[name="${n}"]`).closest('.fld'),q=k=>el.querySelector(`[data-k="${k}"]`).closest('.fq');
+    if(!p.fn)bad(f('fn'),'Enter a name');
+    if(!p.g)bad(q('g'),'Choose a gender');
+    if(!okAge(p.a))bad(el.querySelector('.hint').closest('.fq'),p.mode==='age'?'Enter age in years (0–120)':'Enter a valid date of birth');
+    if(p.idt!=='None'&&!p.idn)bad(f('idn'),'Enter the ID number, or choose None');
+    return p;
+  });
+  if(!rfLoc)bad($('rflc'),rfSrc==='map'?'Tap the household on the map':'Wait for the location fix to finish');
+  if(first){first.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});const i=first.querySelector('input:not([hidden]),button');i&&i.focus({preventScroll:true});return null}
+  return ppl;
+}
+regEl.addEventListener('click',e=>{
+  if(regEl.dataset.v==='2')return;
+  const t=e.target;
+  if(t.closest('[data-r=back]'))return closeReg();
+  const lo=t.closest('[data-lo]');if(lo)return setLoc(lo.dataset.lo);
+  if(t.closest('[data-r=recap]'))return capture();
+  if(t.closest('[data-r=add]'))return addMember();
+  const ch=t.closest('.rch button');
+  if(ch){const g=ch.parentElement;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===ch));rfDirty=true;
+    const fq=g.closest('.fq');if(fq.classList.contains('err')){fq.classList.remove('err');const m=fq.querySelector('.emsg');m&&m.remove()}
+    const pc=g.closest('.pc');
+    if(g.dataset.k==='idt'){const w=pc.querySelector('.idn');w.hidden=ch.dataset.v==='None';if(!w.hidden)w.querySelector('input').focus()}
+    return}
+  const ad=t.closest('[data-ad]');
+  if(ad){const pc=ad.closest('.pc'),dob=ad.dataset.ad==='dob';
+    pc.querySelectorAll('[data-ad]').forEach(b=>b.setAttribute('aria-pressed',b===ad));
+    pc.querySelector('.sfx:not(.pre)').hidden=dob;pc.querySelector('[name=dob]').hidden=!dob;
+    pc.querySelector('.adl').textContent=dob?'Date of birth *':'Age *';
+    pc.querySelector(dob?'[name=dob]':'[name=age]').focus();hint(pc);return}
+  const sm=t.closest('.pc-sum');
+  if(sm){const pc=sm.closest('.pc');const o=!pc.classList.contains('open');if(o)regEl.querySelectorAll('.pc.mc.open').forEach(x=>x!==pc&&setOpen(x,false));setOpen(pc,o);return}
+  const rm=t.closest('[data-rm]');
+  if(rm){const pc=rm.closest('.pc');pc.remove();updCount();return}
+});
+regEl.addEventListener('input',e=>{
+  if(regEl.dataset.v==='2')return;
+  rfDirty=true;const w=e.target.closest('.fld,.fq');
+  if(w&&w.classList.contains('err')){w.classList.remove('err');const m=w.querySelector('.emsg');m&&m.remove()}
+  if(e.target.name==='age'||e.target.name==='dob')hint(e.target.closest('.pc'));
+});
+regEl.addEventListener('keydown',e=>{
+  if(regEl.dataset.v==='2')return;
+  if(e.key==='Escape'&&modal.hidden){closeReg();return}
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  e.preventDefault();
+  const ins=[...regEl.querySelectorAll('input')].filter(i=>i.offsetParent!==null),k=ins.indexOf(e.target);
+  if(ins[k+1])ins[k+1].focus();else e.target.blur();
+});
+regEl.addEventListener('submit',e=>{
+  e.preventDefault();if(regEl.dataset.v==='2')return;const ppl=validate();if(!ppl)return;
+  const m=ppl.map((p,j)=>({n:p.fn.replace(/\s+/g,' '),g:GEN[p.g],a:p.a,r:j?'Member':'Head',dob:p.mode==='dob'?p.dob:'',idt:p.idt,idn:p.idt==='None'?'':p.idn,ph:p.ph}));
+  const i=HH.length,now=new Date(),acc=rfLoc.acc,mk=/^m\d/.test(rfSrc)?MK.find(x=>'m'+x.n===rfSrc):null,src=mk?'mark':rfSrc;
+  const addr=mk?`${mk.k==='tap'?'Marked at the door':'Phone stop'} ${fmtT(mk.ts)} · ± ${acc} m`:src==='here'?`Entered on the spot · GPS ± ${acc} m`:'Placed on the map';
+  const h={i,id:'HH-'+(1001+i),ll:rfLoc.ll,zone:'New',addr,m,st:'visited',t:now.getHours()+':'+String(now.getMinutes()).padStart(2,'0'),add:true,src,ts:Date.now()};
+  const ss=src==='here'?sameSpot(h.ll):null;
+  if(ss){h.flag=ss.id;ss.flag=ss.flag||h.id}
+  if(mk)mk.hh=h.id;
+  if(S.door&&S.door.m===mk){S.door=null;if(S.resume==null){const a=Math.random()*2*Math.PI;S.me=freeMk(off(S.me,28*Math.cos(a),28*Math.sin(a)),20)}}
+  HH.push(h);closeReg(true);
+  const why=mk?`<br>Location from ${mkName(mk)}, ${mk.k==='tap'?'marked':'stopped'} at ${fmtT(mk.ts)}`:ss?`<br>Same spot as ${esc(ss.id)}: flagged for your supervisor`:'';
+  if(!elig(h)){refresh();toast(`<b>Registered ${h.id}</b> · ${esc(m[0].n)}${why}<br>No eligible members, so it isn't shown on the map`);return}
+  S.sel=i;refresh();focusHH(h);
+  toast(`<b>Registered ${h.id}</b> · ${esc(m[0].n)} · ${m.length} ${m.length>1?'people':'person'}${why}`);
+});
+
+function scanModal(){
+  openModal(`<h2 id="mt">Scan household QR</h2><p>Point the camera at the QR card on the door. The camera isn't connected in this prototype.</p>
+  <div class="vf" aria-hidden="true"><svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/></svg></div>
+  <div class="mfoot"><button class="btn sec" data-m="close">Cancel</button><button class="btn pri" data-s="sim">Simulate a scan</button></div>`,e=>{
+    if(!e.target.closest('[data-s]'))return;closeModal();
+    const pool=HH.filter(passes),h=pool[Math.floor(Math.random()*pool.length)]||HH[0];
+    toast(`<b>Found ${h.id}</b> · ${esc(h.m[0].n)}`);select(h.i,true);
+  });
+}
+
+/* ---------- search ---------- */
+const q=$('q'),res=$('results');let hits=[],hi=0;
+function closeResults(){res.hidden=true;q.setAttribute('aria-expanded','false')}
+/* fuzzy matching: spelling (prefix, typos) + sound-alike key tuned for Portuguese/English names */
+const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function phon(w){
+  w=norm(w).replace(/[^a-z]/g,'');if(!w)return'';
+  w=w.replace(/ph/g,'f').replace(/sch|sh|ch|x/g,'X').replace(/lh/g,'l').replace(/nh/g,'n').replace(/qu/g,'k').replace(/gu(?=[ei])/g,'g')
+   .replace(/c(?=[eiy])/g,'s').replace(/g(?=[eiy])/g,'j').replace(/[cq]/g,'k').replace(/z/g,'s').replace(/w/g,'v').replace(/y/g,'i').replace(/h/g,'')
+   .replace(/(.)\1+/g,'$1');
+  return (/[aeiou]/.test(w[0])?'A':w[0])+w.slice(1).replace(/[aeiou]/g,'');
+}
+function lev(a,b){
+  const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}
+  return d[m][n];
+}
+/* score one typed word against one name word: 1 exact … 0 no match */
+function tokScore(q,t){
+  if(t.startsWith(q))return q.length===t.length?1:.95;
+  if(q.length<3)return 0;
+  if(t.includes(q))return .8;
+  const pq=phon(q),pt=phon(t);
+  if(pq===pt)return .85;
+  if(pq.length>=3&&pt.startsWith(pq))return .75;
+  if(q[0]!==t[0]&&pq[0]!==pt[0])return 0;
+  const d=Math.min(lev(q,t),lev(q,t.slice(0,q.length)));
+  const ok=q.length>=8?2:1;
+  return d<=ok?.7-d*.08:0;
+}
+/* a name matches when every typed word matches some word of it */
+function nameScore(qt,name){
+  const nt=norm(name).split(' ');let sum=0;
+  for(const q of qt){let b=0;for(const t of nt)b=Math.max(b,tokScore(q,t));if(!b)return 0;sum+=b}
+  return sum/qt.length;
+}
+function mark(name,qt){
+  return name.split(/(\s+)/).map(w=>{
+    if(!w.trim())return w;const t=norm(w);let best=0,bq='';
+    for(const q of qt){const sc=tokScore(q,t);if(sc>best){best=sc;bq=q}}
+    if(!best)return esc(w);
+    if(best>=.95)return '<mark>'+esc(w.slice(0,bq.length))+'</mark>'+esc(w.slice(bq.length));
+    return '<mark class="fz">'+esc(w)+'</mark>';
+  }).join('');
+}
+S.sort='near';
+function search(){
+  const raw=q.value.trim(),qn=norm(raw);$('clear').hidden=!raw;
+  if(!qn){closeResults();return}
+  const qt=qn.split(' '),qid=qn.replace(/ /g,''),ppl=[],babyQ=/^(baby|bebe|no name|unnamed|sem nome)/.test(qn);
+  for(const h of HH){
+    if(!elig(h))continue;
+    const d=dist(S.me,h.ll),idHit=/\d/.test(qid)&&norm(h.id).replace(/ /g,'').includes(qid);
+    h.m.forEach((p,j)=>{const s2=idHit&&!j?1:babyQ&&!p.n?1:nameScore(qt,pn(h,p));if(s2>=.5)ppl.push({h,p,j,sc:s2,d})});
+  }
+  const cmp=S.sort==='near'?(x,y)=>x.d-y.d||y.sc-x.sc:(x,y)=>y.sc-x.sc||x.d-y.d;
+  ppl.sort(cmp);
+  hits=ppl.slice(0,10);hi=0;
+  const sortBar=`<div class="sortbar" role="group" aria-label="Sort results"><span>Sort</span><button type="button" data-sort="near" aria-pressed="${S.sort==='near'}">Nearest</button><button type="button" data-sort="best" aria-pressed="${S.sort==='best'}">Best match</button></div>`;
+  if(!hits.length){res.innerHTML=`<div class="empty">No one sounds like “${esc(raw)}”.<button type="button" class="addm" data-a="addmissing">Add missing household</button></div>`}
+  else{
+    const sim=r=>r.sc<.95?'<span class="sim">Similar</span>':'';
+    const row=(r,k)=>{const h=r.h,p=r.p,d=fmtD(r.d);
+      return `<button class="res" data-k="${k}" role="option" aria-label="${esc(pn(h,p))}, go to ${esc(h.m[0].n)}'s household, ${d}"><span class="ic"${p.n?'':' style="background:#fdf0dc;color:#7a4a00"'}>${I.user}</span><span class="rt"><b>${mark(pn(h,p),qt)}${p.n?sim(r):''}</b><span class="vt vt-${h.st}">${h.st==='visited'?`${I.chk}Visited${h.t?' '+h.t:''}`:h.st==='refused'?'Refused':h.st==='revisit'?'Revisit':'Not visited'}</span><small>${p.n?'':'<span class="nn">No name yet</span> · '}${ageTxt(p)} · ${r.j?`${esc(h.m[0].n)}'s household`:'Head of household'}</small></span><span class="go"><b>Go</b><small>${d}</small></span></button>`};
+    let html=sortBar,k=0;
+    html+=`<h4>People (${ppl.length})</h4>`+hits.map(r=>row(r,k++)).join('');
+    res.innerHTML=html;
+  }
+  res.hidden=false;q.setAttribute('aria-expanded','true');
+}
+function choose(k){const r=hits[k];if(!r)return;closeResults();q.blur();
+  if(!passes(r.h)){S.hv=false;S.f={st:'all',size:'any',u5:false};toast('Filters cleared to show this household')}
+  select(r.h.i,false);S.hl=r.j;startNav(r.h)}
+q.addEventListener('input',search);
+q.addEventListener('focus',()=>{if(q.value.trim())search()});
+q.addEventListener('keydown',e=>{
+  const b=[...res.querySelectorAll('.res')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!b.length)return;hi=(hi+(e.key==='ArrowDown'?1:b.length-1))%b.length;b.forEach((x,j)=>x.classList.toggle('on',j===hi));b[hi].scrollIntoView({block:'nearest'})}
+  if(e.key==='Escape')closeResults();
+});
+$('sform').addEventListener('submit',e=>{e.preventDefault();choose(hi)});
+res.addEventListener('click',e=>{if(e.target.closest('[data-a=addmissing]')){closeResults();q.value='';$('clear').hidden=true;startPlace();return}const so=e.target.closest('[data-sort]');if(so){S.sort=so.dataset.sort;search();return}const b=e.target.closest('[data-k]');if(b)choose(+b.dataset.k)});
+$('clear').addEventListener('click',()=>{q.value='';search();q.focus()});
+document.querySelectorAll('.top,.results,.ctrls,.fabs,.sheet,#mkh').forEach(el=>{L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el)});
+
+/* ---------- controls ---------- */
+const satThumb='<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#66733f"/><circle cx="12" cy="10" r="9" fill="#3f5530"/><circle cx="38" cy="36" r="11" fill="#4a5f33"/><path d="M0 30L48 18" stroke="#7c776d" stroke-width="5"/><path d="M22 0V48" stroke="#c4ad85" stroke-width="3"/><rect x="27" y="26" width="7" height="6" fill="#8d5b3d"/><rect x="10" y="34" width="7" height="6" fill="#a9b0b3"/></svg><span>Satellite</span>';
+const strThumb='<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#f2efe9"/><circle cx="10" cy="10" r="9" fill="#d3e6c4"/><path d="M0 30L48 18" stroke="#e8c46e" stroke-width="6"/><path d="M0 30L48 18" stroke="#fde3a1" stroke-width="3.5"/><path d="M22 0V48" stroke="#fff" stroke-width="4"/><rect x="27" y="26" width="7" height="6" fill="#ddd8cf"/><rect x="10" y="34" width="7" height="6" fill="#ddd8cf"/></svg><span>Map</span>';
+function setBase(b){
+  S.base=b;$('lmap').classList.toggle('sat',b==='sat');
+  if(b==='sat'){street.remove();imagery.addTo(map);satLabels.addTo(map)}else{imagery.remove();satLabels.remove();street.addTo(map)}
+  $('base').innerHTML=b==='sat'?strThumb:satThumb;
+  $('base').setAttribute('aria-label',b==='sat'?'Switch to street map':'Switch to satellite view');
+}
+$('base').addEventListener('click',()=>setBase(S.base==='sat'?'street':'sat'));
+$('zin').addEventListener('click',()=>map.zoomIn(1));
+$('zout').addEventListener('click',()=>map.zoomOut(1));
+$('locate').addEventListener('click',()=>{const z=Math.max(map.getZoom(),17.5);frame([S.me],z,z)});
+$('hv').addEventListener('click',()=>{S.hv=!S.hv;refresh();toast(S.hv?'Visited households hidden':'Showing visited households')});
+
+$('scan').addEventListener('click',scanModal);
+$('paper').addEventListener('click',()=>{if(S.nav!=null||S.door)return;if(S.sel!=null)select(null);S.tab='paper';setBig(true)});
+/* place a missing household: map zooms to you on satellite, a pin stays in the middle, drag the map until it sits on the roof */
+function startPlace(o={}){
+  if(S.nav!=null){S.resume=S.nav;S.nav=null}   /* a trip is paused, not lost */
+  S.sel=null;S.ulSel=null;S.nudge=null;S.place={base:S.base,acc:3+Math.round(Math.random()*4),ul:o.ul??null};
+  if(S.base!=='sat')setBase('sat');
+  $('map').classList.add('placing');$('pinc').hidden=false;refresh();
+  map.setView(o.ll||S.me,18,{animate:!RM.matches});   /* satellite here is sharp only up to about 18 */
+  sheet.querySelector('[data-a=placeok]').focus();
+}
+function endPlace(){const b=S.place.base;S.place=null;$('map').classList.remove('placing');$('pinc').hidden=true;if(b!=='sat')setBase(b)}
+function renderPlace(){
+  sheet.innerHTML=`<div class="plc"><h2>Move the map to place the household</h2><p>Drag until the pin sits on the household’s roof. Your location: ± ${S.place.acc} m</p>
+  <div class="d-acts yn"><button class="btn sec" data-a="placeno">Cancel</button><button class="btn pri" data-a="placeok">Confirm location</button></div></div>`;
+}
+$('mkh').addEventListener('click',startPlace);
+$('back').addEventListener('click',()=>toast('Back goes to the home screen, outside this prototype'));
+
+document.addEventListener('pointerdown',e=>{if(!res.hidden&&!e.target.closest('#results,#sform'))closeResults()});
+
+setBase('street');
+refresh();
+/* prototype control: "Prototype: move me" makes you wander around at random (about 3 m a second); off = you stay still */
+S.wander=false;let hd=Math.random()*360;S.nav=null;S.navSkip=new Set();
+/* prototype: while going somewhere, you walk along the line (sped up, about 5 m a second) */
+setInterval(()=>{
+  if(S.nav==null||S.nudge!=null||S.peek!=null||S.wander||Date.now()-(S.manualAt||0)<4000||S.door||!modal.hidden||document.hidden)return;
+  const h=HH[S.nav],d=dist(S.me,h.ll);
+  if(d>30){const u=UL.find(u=>!u.st&&!S.navSkip.has(u.i)&&dist(S.me,u.ll)<=20);if(u){S.nudge=u.i;refresh();return}}
+  if(d<=12){arrive(h);return}
+  const k=Math.min(5,d-10)/d,dn=(h.ll[0]-S.me[0])*k,de=(h.ll[1]-S.me[1])*k;S.me=[S.me[0]+dn,S.me[1]+de];
+  const ang=Math.atan2(de*Math.cos(S.me[0]*Math.PI/180),dn)*180/Math.PI,sv=meM.getElement()&&meM.getElement().querySelector('.mb svg');if(sv)sv.style.transform=`rotate(${ang}deg)`;
+  const nd=dist(S.me,h.ll);meM.setLatLng(S.me);route.setLatLngs([S.me,h.ll]);
+  rlab.setLatLng([(S.me[0]+h.ll[0])/2,(S.me[1]+h.ll[1])/2]);const rl=rlab.getElement();if(rl)rl.querySelector('.rl').textContent=fmtD(nd);
+  navLive(h);
+  if(!map.getBounds().pad(-.2).contains(S.me))map.panTo(S.me,{animate:!RM.matches});
+},1000);
+/* prototype pad: move "You" 5 m per step in the chosen direction; hold to keep moving; arrow keys work too */
+function moveBy(dir){
+  if(S.place||S.door||!modal.hidden)return;
+  const v={n:[5,0],s:[-5,0],e:[0,5],w:[0,-5]}[dir],ang={n:0,e:90,s:180,w:270}[dir];
+  S.me=off(S.me,v[0],v[1]);S.manualAt=Date.now();
+  const sv=meM.getElement()&&meM.getElement().querySelector('.mb svg');if(sv)sv.style.transform=`rotate(${ang}deg)`;
+  meM.setLatLng(S.me);
+  const ti=S.nav??S.sel??S.next,h=ti!=null&&HH[ti];
+  if(h&&h.st!=='visited'&&h.st!=='refused'){const d=dist(S.me,h.ll);route.setLatLngs([S.me,h.ll]);
+    rlab.setLatLng([(S.me[0]+h.ll[0])/2,(S.me[1]+h.ll[1])/2]);const rl=rlab.getElement();if(rl)rl.querySelector('.rl').textContent=fmtD(d);
+    if(S.nav!=null)navLive(h);else{sheet.querySelectorAll('.lvd').forEach(e=>e.textContent=fmtD(d));sheet.querySelectorAll('.lvm').forEach(e=>e.textContent=mins(d))}
+    if(S.nav!=null&&d<=12)arrive(h);
+    else if(S.nav==null&&S.sel!=null){const near=d<=25,was=!!sheet.querySelector('[data-a=visit]');if(near!==was)renderSheet()}}
+  if(!map.getBounds().pad(-.2).contains(S.me))map.panTo(S.me,{animate:!RM.matches});
+}
+let mvT=0;
+const stopMv=()=>{clearInterval(mvT);mvT=0;document.querySelectorAll('.pdg .on').forEach(b=>b.classList.remove('on'))};
+$('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-mv]');if(!b)return;e.preventDefault();stopMv();b.classList.add('on');moveBy(b.dataset.mv);mvT=setInterval(()=>moveBy(b.dataset.mv),180)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('pad').addEventListener(t,stopMv));
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b&&e.detail===0)moveBy(b.dataset.mv)});   /* keyboard Enter/Space */
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;const k={ArrowUp:'n',ArrowDown:'s',ArrowLeft:'w',ArrowRight:'e'}[e.key];if(k&&!document.activeElement.closest('.leaflet-container')){e.preventDefault();moveBy(k)}});
+$('wander').addEventListener('click',()=>{S.wander=!S.wander;$('wander').setAttribute('aria-checked',S.wander);toast(S.wander?'You are moving around (prototype)':'You stay still')});
+setInterval(()=>{
+  if(!S.wander||S.peek!=null||S.place||S.door||!modal.hidden||document.hidden)return;
+  hd+=(Math.random()-.5)*90;if(hav(S.me,ME0)>250)hd=Math.atan2((ME0[1]-S.me[1])*Math.cos(S.me[0]*Math.PI/180),ME0[0]-S.me[0])*180/Math.PI;
+  const t=hd*Math.PI/180;S.me=off(S.me,3*Math.cos(t),3*Math.sin(t));
+  const sv=meM.getElement()&&meM.getElement().querySelector('.mb svg');if(sv)sv.style.transform=`rotate(${hd}deg)`;
+  meM.setLatLng(S.me);
+  const ti=S.sel??S.next,h=ti!=null&&HH[ti];
+  if(h&&h.st!=='visited'&&h.st!=='refused'){const d=dist(S.me,h.ll);route.setLatLngs([S.me,h.ll]);
+    rlab.setLatLng([(S.me[0]+h.ll[0])/2,(S.me[1]+h.ll[1])/2]);const rl=rlab.getElement();if(rl)rl.querySelector('.rl').textContent=fmtD(d);
+    if(S.nav!=null)navLive(h);else{sheet.querySelectorAll('.lvd').forEach(e=>e.textContent=fmtD(d));sheet.querySelectorAll('.lvm').forEach(e=>e.textContent=mins(d))}
+    if(S.nav!=null&&d<=12){S.wander=false;arrive(h)}}
+  const pb=map.getBounds().pad(-.2);if(!pb.contains(S.me))map.panTo(S.me,{animate:!RM.matches});
+},1000);
+/* open on you: you sit in the middle of the map you can see (above the card) */
+requestAnimationFrame(()=>{map.setView(S.me,18,{animate:false});map.panBy([0,(sheet.offsetHeight-60)/2],{animate:false})});
+}
+</script>
+</body>
+</html>

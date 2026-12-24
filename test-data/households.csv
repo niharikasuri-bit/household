@@ -1,0 +1,101 @@
+﻿household_id,head_of_household,head_gender,head_age,members,children_under_5,status,visited_time,zone,address,latitude,longitude
+HH-1001,Jose Antonio,M,41,4,1,To visit,,Zone 1,331 / Pemba · Zone 1,-12.969097,40.513604
+HH-1002,Celestino Zimba,M,38,2,0,To visit,,Zone 1,257 / Pemba · Zone 1,-12.968349,40.512496
+HH-1003,Issa Antonio,M,24,5,3,To visit,,Zone 1,338 / Pemba · Zone 1,-12.967398,40.514356
+HH-1004,Carlos Saide,M,49,3,0,To visit,,Zone 1,268 / Pemba · Zone 1,-12.967669,40.513985
+HH-1005,Rosa Muianga,F,32,6,1,Visited,8:48,Zone 1,140 / Pemba · Zone 1,-12.967972,40.514843
+HH-1006,Alberto Sitoe,M,45,3,0,To visit,,Zone 1,160 / Pemba · Zone 1,-12.967152,40.513236
+HH-1007,Antonio Assane,M,32,3,0,Revisit,8:17,Zone 1,285 / Pemba · Zone 1,-12.968689,40.514599
+HH-1008,Jose Bila,M,27,2,0,To visit,,Zone 1,107 / Pemba · Zone 1,-12.967126,40.515077
+HH-1009,Sara Chale,F,28,2,0,Revisit,8:45,Zone 1,369 / Pemba · Zone 1,-12.966606,40.513751
+HH-1010,Momade Tembe,M,35,3,0,To visit,,Zone 1,247 / Pemba · Zone 1,-12.969234,40.513885
+HH-1011,Celeste Langa,F,48,2,0,To visit,,Zone 1,162 / Pemba · Zone 1,-12.967206,40.513653
+HH-1012,Rosa Cumbe,F,50,5,0,To visit,,Zone 1,258 / Pemba · Zone 1,-12.966737,40.513168
+HH-1013,Esperanca Machava,F,34,3,2,To visit,,Zone 1,455 / Pemba · Zone 1,-12.967687,40.51426
+HH-1014,Celestino Bila,M,45,8,2,To visit,,Zone 1,395 / Pemba · Zone 1,-12.966859,40.513439
+HH-1015,Isabel Chale,F,43,2,0,Visited,8:16,Zone 1,284 / Pemba · Zone 1,-12.96767,40.515373
+HH-1016,Issa Muianga,M,49,3,0,To visit,,Zone 1,371 / Pemba · Zone 1,-12.966889,40.514978
+HH-1017,Ana Antonio,F,50,2,0,To visit,,Zone 1,474 / Pemba · Zone 1,-12.967719,40.513282
+HH-1018,Carlos Mussa,M,51,2,0,To visit,,Zone 1,263 / Pemba · Zone 1,-12.966716,40.514123
+HH-1019,Joao Mussa,M,22,3,1,Visited,9:49,Zone 1,121 / Pemba · Zone 1,-12.967056,40.514303
+HH-1020,Joao Cossa,M,54,6,0,Visited,7:38,Zone 1,484 / Pemba · Zone 1,-12.967373,40.513628
+HH-1021,Fatima Langa,F,58,4,0,To visit,,Zone 1,240 / Pemba · Zone 1,-12.966997,40.513157
+HH-1022,Jose Mussa,M,40,2,0,To visit,,Zone 1,191 / Pemba · Zone 1,-12.966874,40.512987
+HH-1023,Marta Chale,F,57,3,0,Revisit,7:53,Zone 1,475 / Pemba · Zone 1,-12.969443,40.513762
+HH-1024,Celeste Bila,F,53,5,2,To visit,,Zone 1,341 / Pemba · Zone 1,-12.967824,40.514534
+HH-1025,Zacarias Saide,M,24,2,0,To visit,,Zone 1,470 / Pemba · Zone 1,-12.967355,40.513787
+HH-1026,Carlos Sitoe,M,32,3,0,To visit,,Zone 1,368 / Pemba · Zone 1,-12.967847,40.513797
+HH-1027,Zacarias Zimba,M,50,2,0,To visit,,Zone 1,485 / Pemba · Zone 1,-12.967635,40.514584
+HH-1028,Joao Momade,M,32,7,2,To visit,,Zone 1,214 / Pemba · Zone 1,-12.966815,40.513597
+HH-1029,Fatima Nhantumbo,F,55,4,0,To visit,,Zone 1,467 / Pemba · Zone 1,-12.967312,40.515126
+HH-1030,Zacarias Abacar,M,44,2,0,To visit,,Zone 1,107 / Pemba · Zone 1,-12.967473,40.514923
+HH-1031,Domingos Mabunda,M,61,3,0,Visited,8:07,Zone 1,331 / Pemba · Zone 1,-12.966969,40.513767
+HH-1032,Jose Mabunda,M,58,8,0,To visit,,Zone 1,391 / Pemba · Zone 1,-12.967045,40.514752
+HH-1033,Joao Machava,M,46,6,2,Visited,7:17,Zone 1,173 / Pemba · Zone 1,-12.968051,40.515161
+HH-1034,Celestino Tembe,M,32,7,2,Visited,8:06,Zone 1,135 / Pemba · Zone 1,-12.967991,40.514989
+HH-1035,Jose Cossa,M,42,2,0,To visit,,Zone 2,336 / Pemba · Zone 2,-12.970871,40.518941
+HH-1036,Paulo Saide,M,48,3,0,Visited,9:16,Zone 2,103 / Pemba · Zone 2,-12.970972,40.5191
+HH-1037,Antonio Machava,M,52,6,1,Visited,8:38,Zone 2,384 / Pemba · Zone 2,-12.972009,40.519034
+HH-1038,Antonio Assane,M,37,4,2,Visited,9:02,Zone 2,273 / Pemba · Zone 2,-12.972221,40.519095
+HH-1039,Sara Ussene,F,27,3,0,To visit,,Zone 2,137 / Pemba · Zone 2,-12.970039,40.51905
+HH-1040,Felismina Cossa,F,24,1,0,To visit,,Zone 2,381 / Pemba · Zone 2,-12.971429,40.519716
+HH-1041,Americo Zimba,M,56,2,0,To visit,,Zone 2,471 / Pemba · Zone 2,-12.971614,40.519496
+HH-1042,Zacarias Zimba,M,24,2,0,To visit,,Zone 2,442 / Pemba · Zone 2,-12.970743,40.51885
+HH-1043,Teresa Cumbe,F,40,2,0,Visited,7:23,Zone 2,319 / Pemba · Zone 2,-12.970913,40.519289
+HH-1044,Felismina Cumbe,F,37,2,0,To visit,,Zone 2,461 / Pemba · Zone 2,-12.971057,40.519457
+HH-1045,Americo Momade,M,58,4,0,To visit,,Zone 2,498 / Pemba · Zone 2,-12.971055,40.518815
+HH-1046,Celestino Zimba,M,57,2,0,To visit,,Zone 2,375 / Pemba · Zone 2,-12.971306,40.518448
+HH-1047,Fatima Chale,F,49,1,0,To visit,,Zone 2,485 / Pemba · Zone 2,-12.970424,40.519142
+HH-1048,Issa Daudo,M,23,2,0,To visit,,Zone 2,455 / Pemba · Zone 2,-12.971821,40.518622
+HH-1049,Zainabo Bila,F,28,3,0,To visit,,Zone 2,452 / Pemba · Zone 2,-12.970567,40.520041
+HH-1050,Manuel Zimba,M,23,1,0,Visited,8:28,Zone 2,429 / Pemba · Zone 2,-12.97048,40.519493
+HH-1051,Rachide Cossa,M,27,3,0,To visit,,Zone 2,148 / Pemba · Zone 2,-12.971212,40.519507
+HH-1052,Ernesto Momade,M,52,4,0,Visited,7:18,Zone 2,354 / Pemba · Zone 2,-12.972149,40.518804
+HH-1053,Fatima Abacar,F,46,2,0,To visit,,Zone 3,238 / Pemba · Zone 3,-12.973766,40.513743
+HH-1054,Teresa Muianga,F,56,2,0,Visited,7:58,Zone 3,101 / Pemba · Zone 3,-12.971963,40.515493
+HH-1055,Rabia Momade,F,46,2,0,Revisit,9:38,Zone 3,179 / Pemba · Zone 3,-12.973119,40.513318
+HH-1056,Paulo Sitoe,M,63,2,0,Visited,9:44,Zone 3,401 / Pemba · Zone 3,-12.974119,40.514041
+HH-1057,Fernando Muianga,M,37,2,0,Visited,9:26,Zone 3,164 / Pemba · Zone 3,-12.972647,40.515588
+HH-1058,Carlos Tembe,M,23,4,1,To visit,,Zone 3,409 / Pemba · Zone 3,-12.971837,40.513793
+HH-1059,Luis Mabunda,M,38,2,0,To visit,,Zone 3,249 / Pemba · Zone 3,-12.972295,40.515496
+HH-1060,Celestino Zimba,M,49,2,0,Revisit,8:27,Zone 3,219 / Pemba · Zone 3,-12.972735,40.515339
+HH-1061,Paulo Assane,M,37,5,1,To visit,,Zone 3,178 / Pemba · Zone 3,-12.971741,40.515225
+HH-1062,Celestino Tembe,M,39,3,0,Revisit,9:38,Zone 3,448 / Pemba · Zone 3,-12.972164,40.514196
+HH-1063,Felismina Bila,F,66,1,0,To visit,,Zone 3,285 / Pemba · Zone 3,-12.972382,40.513545
+HH-1064,Armando Bila,M,36,5,0,Visited,9:56,Zone 3,463 / Pemba · Zone 3,-12.973404,40.514831
+HH-1065,Luis Chale,M,49,2,0,Revisit,9:58,Zone 3,496 / Pemba · Zone 3,-12.971468,40.51436
+HH-1066,Antonio Mussa,M,62,2,0,To visit,,Zone 3,362 / Pemba · Zone 3,-12.971407,40.514663
+HH-1067,Lucia Saide,F,42,5,1,Visited,8:39,Zone 3,246 / Pemba · Zone 3,-12.972326,40.514903
+HH-1068,Luis Machava,M,33,3,0,To visit,,Zone 3,409 / Pemba · Zone 3,-12.973121,40.513839
+HH-1069,Felismina Abacar,F,41,2,0,Revisit,7:20,Zone 3,435 / Pemba · Zone 3,-12.972998,40.515333
+HH-1070,Fatima Antonio,F,62,2,0,To visit,,Zone 3,241 / Pemba · Zone 3,-12.972723,40.513291
+HH-1071,Graca Ussene,F,55,1,0,To visit,,Zone 4,343 / Pemba · Zone 4,-12.962634,40.514181
+HH-1072,Ernesto Momade,M,37,2,0,Visited,7:35,Zone 4,399 / Pemba · Zone 4,-12.962049,40.515381
+HH-1073,Luisa Nhantumbo,F,55,7,2,Visited,8:27,Zone 4,486 / Pemba · Zone 4,-12.962757,40.515368
+HH-1074,Joana Bila,F,63,4,0,To visit,,Zone 4,424 / Pemba · Zone 4,-12.963041,40.515268
+HH-1075,Carlos Langa,M,42,1,0,To visit,,Zone 4,120 / Pemba · Zone 4,-12.962042,40.514967
+HH-1076,Abdul Tembe,M,44,2,0,Revisit,9:37,Zone 4,395 / Pemba · Zone 4,-12.961845,40.512755
+HH-1077,Americo Antonio,M,42,2,0,Visited,7:10,Zone 4,369 / Pemba · Zone 4,-12.962926,40.514897
+HH-1078,Armando Assane,M,38,4,0,To visit,,Zone 4,181 / Pemba · Zone 4,-12.961225,40.514253
+HH-1079,Esperanca Mussa,F,23,3,2,To visit,,Zone 4,396 / Pemba · Zone 4,-12.96255,40.512934
+HH-1080,Paulo Mussa,M,22,2,0,Revisit,8:02,Zone 4,222 / Pemba · Zone 4,-12.963437,40.514737
+HH-1081,Ernesto Langa,M,30,5,2,To visit,,Zone 4,444 / Pemba · Zone 4,-12.963255,40.514674
+HH-1082,Momade Muianga,M,38,4,1,To visit,,Zone 4,274 / Pemba · Zone 4,-12.961954,40.513684
+HH-1083,Domingos Tembe,M,62,3,1,Visited,7:37,Zone 4,324 / Pemba · Zone 4,-12.962919,40.51389
+HH-1084,Americo Momade,M,28,2,0,Visited,7:19,Zone 4,211 / Pemba · Zone 4,-12.962341,40.513043
+HH-1085,Domingos Antonio,M,61,3,0,To visit,,Zone 4,131 / Pemba · Zone 4,-12.963192,40.514516
+HH-1086,Antonio Langa,M,38,3,2,Visited,8:46,Zone 5,240 / Pemba · Zone 5,-12.966442,40.520369
+HH-1087,Americo Nhantumbo,M,48,2,0,Visited,8:17,Zone 5,109 / Pemba · Zone 5,-12.966463,40.518933
+HH-1088,Armando Zimba,M,56,7,1,Revisit,7:30,Zone 5,344 / Pemba · Zone 5,-12.96815,40.518632
+HH-1089,Rabia Assane,F,62,5,2,To visit,,Zone 5,179 / Pemba · Zone 5,-12.968399,40.519219
+HH-1090,Americo Sitoe,M,65,2,0,To visit,,Zone 5,445 / Pemba · Zone 5,-12.966428,40.518467
+HH-1091,Luisa Chale,F,40,2,0,To visit,,Zone 5,397 / Pemba · Zone 5,-12.966612,40.52071
+HH-1092,Issa Saide,M,36,4,0,To visit,,Zone 5,480 / Pemba · Zone 5,-12.967579,40.520015
+HH-1093,Marta Assane,F,28,2,0,To visit,,Zone 5,321 / Pemba · Zone 5,-12.9663,40.518393
+HH-1094,Manuel Nhantumbo,M,32,2,0,Visited,7:34,Zone 5,206 / Pemba · Zone 5,-12.967567,40.520221
+HH-1095,Albertina Muianga,F,58,2,0,Visited,8:26,Zone 5,319 / Pemba · Zone 5,-12.967978,40.518647
+HH-1096,Abdul Bila,M,44,2,0,To visit,,Zone 5,467 / Pemba · Zone 5,-12.967918,40.518032
+HH-1097,Domingos Momade,M,39,4,0,To visit,,Zone 5,424 / Pemba · Zone 5,-12.968019,40.519237
+HH-1098,Amina Langa,F,62,1,0,To visit,,Zone 5,214 / Pemba · Zone 5,-12.966167,40.519174
+HH-1099,Ernesto Bila,M,25,4,1,Visited,8:33,Zone 5,352 / Pemba · Zone 5,-12.966641,40.518244
+HH-1100,Alberto Cumbe,M,56,5,2,To visit,,Zone 5,432 / Pemba · Zone 5,-12.967265,40.519602
