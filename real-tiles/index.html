@@ -1095,7 +1095,7 @@ function dlClick(D,e){
 }
 function dlAdvance(D){const i=dlNextIdx(D,D.i+1);if(i<0)return dlSum(D);D.i=i;dlChild(D)}
 function visitModalOld(h){
-  openModal(`<h2 id="mt">Record visit</h2><p>${esc(h.m[0].n)} · ${h.id} · ${h.m.length} members</p>
+  openModal(`<h2 id="mt">Record visit</h2><p>${esc(h.m[0].n)} · ${h.m.length} members</p>
   <button class="opt" data-o="visited"><span class="ic" style="background:#e3f2ea;color:var(--green)">${I.chk}</span><span><b>Visited</b><small>Household reached and served</small></span></button>
   <button class="opt" data-o="revisit"><span class="ic" style="background:#fdf0dc;color:var(--amber)">${I.clock}</span><span><b>Nobody home</b><small>Keep on the map to revisit later</small></span></button>
   <button class="opt" data-o="refused"><span class="ic" style="background:#eeefef;color:#4b5256">${I.ban}</span><span><b>Refused</b><small>Household declined the visit</small></span></button>
@@ -1227,7 +1227,7 @@ function paintLoc(){
   $('rfwarn').hidden=true;
   if(!rfLoc){t.className='acc a-wait';t.innerHTML='<i></i>Locating…';c.textContent='Getting a GPS fix…';f.firstElementChild.textContent='Hold still for a moment';f.classList.remove('warn');return}
   const ss=sameSpot(rfLoc.ll);
-  if(ss){const w=$('rfwarn'),mn=Math.max(1,Math.round((Date.now()-ss.ts)/60000));w.innerHTML=`${I.warn}<span>You saved ${esc(ss.id)} from this same spot ${mn} min ago. If you're entering from your paper sheet, pick the household from your marks above.</span>`;w.hidden=false}
+  if(ss){const w=$('rfwarn'),mn=Math.max(1,Math.round((Date.now()-ss.ts)/60000));w.innerHTML=`${I.warn}<span>You saved ${esc(ss.m[0].n)}'s household from this same spot ${mn} min ago. If you're entering from your paper sheet, pick the household from your marks above.</span>`;w.hidden=false}
   const a=rfLoc.acc,k=a<=8?['good','High']:a<=15?['fair','Medium']:['poor','Low'];
   t.className='acc a-'+k[0];t.innerHTML=`<i></i>± ${a} m · ${k[1]}`;
   c.textContent=rfLoc.ll.map(x=>x.toFixed(5)).join(', ');
@@ -1329,7 +1329,7 @@ function nfSave(){
   const wasDoor=NF.atDoor;nfClose();
   if(wasDoor&&S.door){S.door=null}
   HH.push(hh);
-  const msg=`<b>Saved ${hh.id}</b> · ${esc(m[0].n)} · ${1+NF_people(hh)} ${1+NF_people(hh)===1?'person':'people'}`;
+  const msg=`<b>Saved ${esc(m[0].n)}'s household</b> · ${1+NF_people(hh)} ${1+NF_people(hh)===1?'person':'people'}`;
   if(S.resume!=null||!elig(hh)){refresh();toast(msg+(elig(hh)?'':'<br>No children under 5, so it isn’t shown on the map'));return}
   S.sel=i;refresh();focusHH(hh);toast(msg+(u5(hh)?`<br>${u5(hh)} child${u5(hh)>1?'ren':''} can get SMC`:''));
 }
@@ -1422,14 +1422,14 @@ regEl.addEventListener('submit',e=>{
   const addr=mk?`${mk.k==='tap'?'Marked at the door':'Phone stop'} ${fmtT(mk.ts)} · ± ${acc} m`:src==='here'?`Entered on the spot · GPS ± ${acc} m`:'Placed on the map';
   const h={i,id:'HH-'+(1001+i),ll:rfLoc.ll,zone:'New',addr,m,st:'visited',t:now.getHours()+':'+String(now.getMinutes()).padStart(2,'0'),add:true,src,ts:Date.now()};
   const ss=src==='here'?sameSpot(h.ll):null;
-  if(ss){h.flag=ss.id;ss.flag=ss.flag||h.id}
+  if(ss){h.flag=ss.m[0].n+"'s household";ss.flag=ss.flag||h.m[0].n+"'s household"}
   if(mk)mk.hh=h.id;
   if(S.door&&S.door.m===mk){S.door=null;if(S.resume==null){const a=Math.random()*2*Math.PI;S.me=freeMk(off(S.me,28*Math.cos(a),28*Math.sin(a)),20)}}
   HH.push(h);closeReg(true);
-  const why=mk?`<br>Location from ${mkName(mk)}, ${mk.k==='tap'?'marked':'stopped'} at ${fmtT(mk.ts)}`:ss?`<br>Same spot as ${esc(ss.id)}: flagged for your supervisor`:'';
-  if(!elig(h)){refresh();toast(`<b>Registered ${h.id}</b> · ${esc(m[0].n)}${why}<br>No eligible members, so it isn't shown on the map`);return}
+  const why=mk?`<br>Location from ${mkName(mk)}, ${mk.k==='tap'?'marked':'stopped'} at ${fmtT(mk.ts)}`:ss?`<br>Same spot as ${esc(ss.m[0].n)}'s household: flagged for your supervisor`:'';
+  if(!elig(h)){refresh();toast(`<b>Registered ${esc(m[0].n)}'s household</b>${why}<br>No eligible members, so it isn't shown on the map`);return}
   S.sel=i;refresh();focusHH(h);
-  toast(`<b>Registered ${h.id}</b> · ${esc(m[0].n)} · ${m.length} ${m.length>1?'people':'person'}${why}`);
+  toast(`<b>Registered ${esc(m[0].n)}'s household</b> · ${m.length} ${m.length>1?'people':'person'}${why}`);
 });
 
 function scanModal(){
@@ -1438,7 +1438,7 @@ function scanModal(){
   <div class="mfoot"><button class="btn sec" data-m="close">Cancel</button><button class="btn pri" data-s="sim">Simulate a scan</button></div>`,e=>{
     if(!e.target.closest('[data-s]'))return;closeModal();
     const pool=HH.filter(passes),h=pool[Math.floor(Math.random()*pool.length)]||HH[0];
-    toast(`<b>Found ${h.id}</b> · ${esc(h.m[0].n)}`);select(h.i,true);
+    toast(`<b>Found ${esc(h.m[0].n)}'s household</b>`);select(h.i,true);
   });
 }
 
