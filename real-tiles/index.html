@@ -527,6 +527,10 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .vfb{height:36px;border-radius:18px;border:1.5px solid #b1b4b6;background:#fff;color:var(--ink);font-size:14px;font-weight:500;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
 .vfb[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .vfb .hot{min-width:20px;height:20px;border-radius:10px;background:var(--or);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.plt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.plt h2{margin-top:6px}.plt .ib{margin:-4px -8px 0 0}
+.plc .pcode{display:flex;align-items:center;gap:6px;margin:2px 0 4px;color:var(--ink);font-size:16px}.pcode b{font-weight:700;letter-spacing:.3px}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 40px)}.toast.act b{white-space:nowrap}
+.tundo{margin-left:auto;border:0;background:none;color:#ffb98f;font-weight:700;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1020,7 +1024,10 @@ sheet.addEventListener('click',e=>{
   else if(a==='placeok'){
     const c=map.getCenter(),acc=S.place.acc,ul=S.place.ul;endPlace();if(ul!=null)UL[ul].st='added';
     const m={n:MK.length+1,k:'tap',ll:[c.lat,c.lng],ts:Date.now(),acc,hh:null};MK.push(m);
-    S.door={m,step:'choose'};refresh();sheet.querySelector('[data-a=doorfill]').focus()}
+    S.door={m,step:'choose'};refresh();sheet.querySelector('[data-a=doorfill]').focus();
+    toast(`<span><b>Location saved</b><br>${plusCode(m.ll[0],m.ll[1])}</span><button class="tundo" data-undo>Undo</button>`,6000,()=>{   /* just in case: take the pin back and place it again */
+      const i=MK.indexOf(m);if(i>-1)MK.splice(i,1);S.door=null;if(ul!=null)UL[ul].st=null;startPlace({ll:m.ll})})}
+  else if(a==='placemove'){S.place.moving=true;map.setZoom(19,{animate:!RM.matches});renderPlace();sheet.querySelector('[data-a=placeok]').focus()}
   else if(a==='dooryes'){S.door.step='choose';renderSheet();sheet.querySelector('[data-a=doorfill]').focus()}
   else if(a==='doorno'){   /* not missed: it's a household already on the map, so drop the mark and open the nearest one */
     MK.splice(MK.indexOf(S.door.m),1);S.door=null;
@@ -1039,7 +1046,8 @@ sheet.addEventListener('click',e=>{
   else if(a==='reset'){S.f={st:'all',size:'any',u5:false};S.hv=false;refresh()}
 });
 
-let tt=0;function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+let tt=0,tUndo=null;function toast(html,ms,undo){const t=$('toast');t.innerHTML=html;t.classList.add('on');t.classList.toggle('act',!!undo);tUndo=undo||null;clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on','act');tUndo=null},ms||3200)}
+$('toast').addEventListener('click',e=>{if(e.target.closest('[data-undo]')&&tUndo){const f=tUndo;tUndo=null;$('toast').classList.remove('on','act');f()}});
 
 /* ---------- modals ---------- */
 const modal=$('modal');let lastFocus=null;
@@ -1588,10 +1596,22 @@ function startPlace(o={}){
   sheet.querySelector('[data-a=placeok]').focus();
 }
 function endPlace(){const b=S.place.base;S.place=null;$('map').classList.remove('placing');$('pinc').hidden=true;if(b!=='sat')setBase(b)}
-function renderPlace(){
-  sheet.innerHTML=`<div class="plc"><h2>Move the map to place the household</h2><p>Drag until the pin sits on the household’s roof. Your location: ± ${S.place.acc} m</p>
-  <div class="d-acts yn"><button class="btn sec" data-a="placeno">Cancel</button><button class="btn pri" data-a="placeok">Confirm location</button></div></div>`;
+/* plus code, the short "address" Google Maps shows where there is no street address (e.g. XQ8G+GXM Pemba) */
+function plusCode(lat,lng){   /* Open Location Code, 11 characters, shown in short form with the town */
+  const A='23456789CFGHJMPQRVWX';
+  let la=Math.floor(Math.round((Math.min(89.9999999,lat)+90)*2.5e7*1e6)/1e6),ln=Math.floor(Math.round((((lng+180)%360+360)%360)*8.192e6*1e6)/1e6),g='',p='';
+  for(let k=0;k<5;k++){g=A[(la%5)*4+(ln%4)]+g;la=Math.floor(la/5);ln=Math.floor(ln/4)}
+  for(let k=0;k<5;k++){p=A[la%20]+A[ln%20]+p;la=Math.floor(la/20);ln=Math.floor(ln/20)}
+  return p.slice(4,8)+'+'+p.slice(8)+g[0]+' Pemba';
 }
+function renderPlace(){
+  const c=map.getCenter();
+  sheet.innerHTML=`<div class="plc"><div class="plt"><h2>Is this where the household is?</h2><button class="ib" data-a="placeno" aria-label="Cancel adding a household">${I.x}</button></div>
+  <p class="pcode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" fill="#C84C0E"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg><b id="pcd">${plusCode(c.lat,c.lng)}</b></p>
+  <p id="phint">${S.place.moving?'Drag the map until the pin sits on the household’s roof.':`Your location · ± ${S.place.acc} m`}</p>
+  <div class="d-acts yn"><button class="btn sec" data-a="placemove">Move pin</button><button class="btn pri" data-a="placeok">Confirm location</button></div></div>`;
+}
+map.on('move',()=>{if(S.place){const e=$('pcd');if(e){const c=map.getCenter();e.textContent=plusCode(c.lat,c.lng)}}});
 $('mkh').addEventListener('click',startPlace);
 $('back').addEventListener('click',()=>toast('Back goes to the home screen, outside this prototype'));
 
