@@ -510,6 +510,17 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .papb{pointer-events:auto;position:relative;width:48px;height:48px;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);display:grid;place-items:center;color:#0B4B66}
 .papb .pb{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--or);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
 .papb .pb[hidden],.papb[hidden]{display:none}.top{display:flex}
+/* paper step: big code to copy + looping writing picture */
+.wcode{display:flex;align-items:center;gap:12px;background:#f3f6f7;border-radius:12px;padding:12px;margin:10px 0 12px}
+.wbig{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.wbig b{font-size:44px;line-height:1.05;font-weight:800;color:var(--teal);letter-spacing:1px}
+.wbig span{font-size:22px;font-weight:700;color:var(--ink)}
+.panim{width:150px;height:104px;flex:none}
+.panim .pwr{animation:pw 3.2s ease-in-out infinite}
+.panim .pencil{animation:pp 3.2s ease-in-out infinite}
+@keyframes pw{0%,10%{width:0}60%,90%{width:56px}100%{width:0}}
+@keyframes pp{0%,10%{transform:translate(92px,74px)}60%,90%{transform:translate(146px,74px)}100%{transform:translate(92px,74px)}}
+@media(prefers-reduced-motion:reduce){.panim .pwr{animation:none;width:56px}.panim .pencil{animation:none;transform:translate(146px,74px)}}
 </style>
 </head>
 <body>
@@ -630,12 +641,24 @@ function freeMk(p,minD){
   const ll=freeMk(off(ME0,n,e),18);MK.push({n:MK.length+1,k,ll,ts:at(t),acc:3+Math.round(R()*5),dur,hh:null});
 });
 /* the two door marks from this morning were written on paper page 1 */
-Object.assign(MK[1],{page:1,row:1,rowTo:4});Object.assign(MK[2],{page:1,row:5,rowTo:7});
+MK[1].code='H1';MK[2].code='H2';
 S.last={page:1,row:7};S.door=null;
+/* a looping picture: a paper sheet with names, and a pencil writing the code and time beside the newest one */
+const PAPERANIM=(code,t)=>`<svg class="panim" viewBox="0 0 150 104" aria-hidden="true">
+  <rect x="4" y="4" width="142" height="96" rx="4" fill="#fffdf6" stroke="#d6d0bf"/>
+  <line x1="4" y1="22" x2="146" y2="22" stroke="#c84c0e" stroke-opacity=".35"/><line x1="26" y1="4" x2="26" y2="100" stroke="#c84c0e" stroke-opacity=".35"/>
+  ${[34,48,62,76,90].map(y=>`<line x1="4" y1="${y}" x2="146" y2="${y}" stroke="#e6e1d3"/>`).join('')}
+  <path d="M32 31q8-4 16 0t16 0 14 0M32 45q10-4 18 0t14 0M32 59q8-4 14 0t18 0" fill="none" stroke="#7a8288" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="28" y="64" width="116" height="13" rx="2" fill="#fbeee8"/>
+  <path d="M32 73q8-4 16 0t16 0 12 0" fill="none" stroke="#7a8288" stroke-width="1.6" stroke-linecap="round"/>
+  <clipPath id="pwc"><rect class="pwr" x="90" y="64" width="0" height="13"/></clipPath>
+  <text x="92" y="74.5" clip-path="url(#pwc)" font-size="10" font-weight="700" fill="#0B4B66" font-family="Comic Sans MS,Segoe Print,cursive">${code} ${t}</text>
+  <g class="pencil"><path d="M0 0l3-9 4 1.5-3 9z" fill="#ea8d00" stroke="#7a4b00" stroke-width=".6"/><path d="M0 0l1.2-3.6 2.2.8z" fill="#363636"/></g>
+</svg>`;
 const rowsTxt=m=>m.rowTo&&m.rowTo!==m.row?`rows ${m.row}–${m.rowTo}`:`row ${m.row}`;
 const openMarks=()=>MK.filter(m=>!m.hh).sort((a,b)=>a.ts-b.ts);
-const mkName=m=>m.k==='tap'?`Household ${m.n}`:`Stop ${m.n}`;
-const mkDesc=m=>m.k==='tap'?(m.page?`Paper page ${m.page}, ${rowsTxt(m)} · visited ${fmtT(m.ts)}`:`Marked at the door · ${fmtT(m.ts)} · ± ${m.acc} m`):`Phone noticed you here ${m.dur} min · ${fmtT(m.ts)}`;
+const mkName=m=>m.k==='tap'?(m.code||`Household ${m.n}`):`Stop ${m.n}`;   /* a household written on paper goes by the code the worker wrote down */
+const mkDesc=m=>m.k==='tap'?(m.code?`Written on your paper · visited ${fmtT(m.ts)}`:`Marked at the door · ${fmtT(m.ts)} · ± ${m.acc} m`):`Phone noticed you here ${m.dur} min · ${fmtT(m.ts)}`;
 /* a household saved with "I'm here" from almost the same spot, minutes after another one: likely typed in later from paper */
 const sameSpot=ll=>HH.find(x=>x.add&&x.src==='here'&&hav(x.ll,ll)<15&&Date.now()-x.ts<20*60e3);
 
@@ -817,14 +840,12 @@ function renderDoor(){
   const d=S.door,m=d.m,t=fmtT(m.ts);
   const st=(id,lab,v,what)=>`<div class="d-f"><span id="${id}l">${lab}</span><div class="d-st"><button data-pg="${id}" data-d="-1" aria-label="${what}: one less">−</button><input id="${id}" value="${v}" inputmode="numeric" maxlength="3" aria-labelledby="${id}l"><button data-pg="${id}" data-d="1" aria-label="${what}: one more">+</button></div></div>`;
   if(d.step==='paper'){
-    const pg=S.last.page,r0=freeFrom(pg,S.last.row+1,1,m);
-    sheet.innerHTML=`<div class="dk"><div class="d-ok">${I.chk}Location saved · ${t}</div><h2 class="d-h">Where on your paper?</h2><p class="d-p">One row per person. Enter the rows this household takes.</p>
-      <div class="d-row">${st('pgp','Page',pg,'Page')}<div class="d-f"><span>Rows</span><b class="d-n" id="pgn"></b></div></div>
-      <div class="d-row">${st('pgr','From row',r0,'From row')}${st('pgt','To row',r0,'To row')}</div>
-      <div class="d-err" id="pgerr" role="alert" hidden></div>
-      <div class="d-tip">${I.clock}<span>Tip: also write <b>${t}</b> next to these rows on your sheet. It helps match the paper to this household later.</span></div>
+    /* no page or row numbers: show one short code + the time, big, with a moving picture of writing it on the sheet */
+    const code=m.code||`H${MK.filter(x=>x.code).length+1}`;S.door.code=code;   /* H1, H2, H3 … in the order they were written */
+    sheet.innerHTML=`<div class="dk"><div class="d-ok">${I.chk}Location saved · ${t}</div><h2 class="d-h">Write this on your paper</h2><p class="d-p">Next to this household's names, so you can find them later.</p>
+      <div class="wcode"><div class="wbig" aria-label="Code ${code}, time ${t}"><b>${code}</b><span>${t}</span></div>${PAPERANIM(code,t)}</div>
       <div class="d-acts"><button class="btn sec" data-a="doorback">Back</button><button class="btn pri" data-a="doorsave">Save · next household</button></div></div>`;
-    pgSync('pgr',0);return;
+    return;
   }
   const top=`<div class="d-top"><div class="d-ok">${I.chk}Location saved · ${t} · ± ${m.acc} m</div><button class="ib" data-a="doorclose" aria-label="Close, the household stays marked">${I.x}</button></div>`;
   if(d.step==='ask'){
@@ -991,16 +1012,13 @@ sheet.addEventListener('click',e=>{
     MK.splice(MK.indexOf(S.door.m),1);S.door=null;
     const n=HH.filter(passes).sort((x,y)=>dist(S.me,x.ll)-dist(S.me,y.ll))[0];
     if(n){select(n.i,true);toast(`Opened the nearest household: <b>${esc(n.m[0].n)}</b>`)}else refresh()}
-  else if(a==='doorpaper'){S.door.step='paper';renderSheet();$('pgt').select()}
+  else if(a==='doorpaper'){S.door.step='paper';renderSheet();sheet.querySelector('[data-a=doorsave]').focus()}
   else if(a==='doorback'){S.door.step='choose';renderSheet()}
   else if(a==='doorclose'){toast(`<b>${mkName(S.door.m)} marked</b><br>Find it later under Households to enter from paper`);walkOn()}
   else if(a==='pgfix'){$('pgr').value=b.dataset.s;$('pgt').value=b.dataset.e;pgSync('fix',0);sheet.querySelector('[data-a=doorsave]').focus()}
   else if(a==='doorsave'){
-    const pg=parseInt($('pgp').value,10),rw=parseInt($('pgr').value,10),rt=parseInt($('pgt').value,10),m=S.door.m;
-    const bad=!(pg>0)?$('pgp'):!(rw>0)?$('pgr'):!(rt>=rw)?$('pgt'):null;if(bad){bad.classList.add('bad');bad.focus();return}
-    if(clashOf(pg,rw,rt,m)){pgSync('pgp',0);$('pgerr').querySelector('button').focus();return}
-    Object.assign(m,{page:pg,row:rw,rowTo:rt});S.last={page:pg,row:rt};
-    toast(`<b>Page ${pg}, ${rowsTxt(m)} saved</b><br>Enter them later from Households to enter from paper`);walkOn()}
+    const m=S.door.m;m.code=S.door.code;
+    toast(`<b>${m.code} · ${fmtT(m.ts)} saved</b><br>Enter the details later from From paper`);walkOn()}
   else if(a==='open-hh')select(+b.dataset.i,true);
   else if(a==='nav')startNav(h);
   else if(a==='navstop'){S.nav=null;renderSheet()}
@@ -1246,7 +1264,7 @@ function regModal(pre){
   const atDoor=!!(S.door&&mk&&S.door.m===mk);
   NF={mk,ll:mk?mk.ll:S.me.slice(),acc:mk?mk.acc:5,atDoor,head:{n:'',s:'',a:'',ph:'',idt:'',idn:''},more:{ph:false,id:false},kids:[],adults:0,older:0};
   regEl.dataset.v='2';
-  const sub=atDoor?'Filling in at the door':mk&&mk.page?`From your paper sheet · Page ${mk.page}, ${rowsTxt(mk)}`:'From your paper sheet';
+  const sub=atDoor?'Filling in at the door':mk&&mk.code?`From your paper sheet · Code ${mk.code} · ${fmtT(mk.ts)}`:'From your paper sheet';
   regEl.innerHTML=`<header class="bar rfh"><button type="button" class="ib" data-n="close" aria-label="Close form">${I.x}</button><h1>New household<small>${sub}</small></h1></header>
   <div class="rfw"><div class="rfb">
     <section class="card"><div class="nf-loc"><div class="nf-mini" id="nfmini" aria-hidden="true"></div><div><b>Location saved</b><small>${mk?`Marked at ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Your location now · ± ${NF.acc} m`}</small><span class="nf-ok">${I.chk}${atDoor?'Saved':'No need to be there now'}</span></div></div></section>
@@ -1323,7 +1341,7 @@ function nfSave(){
   if(first){er.textContent=h.a!==''&&(+h.a<12||+h.a>120)?'Check the head of household’s age (12 to 120). Fill in the boxes marked in red.':'Fill in the boxes marked in red.';er.hidden=false;first.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});(first.matches('input')?first:first.querySelector('button')).focus();return}
   const mk=NF.mk,i=HH.length;
   const m=[{n:h.n.trim().replace(/\s+/g,' '),g:h.s,a:+h.a,r:'Head',ph:h.ph,idt:h.idt,idn:h.idn},...NF.kids.map(k=>k.a==='<1'?{n:k.n.trim(),g:k.s,a:0,mo:6,u1:true,r:'Child'}:{n:k.n.trim(),g:k.s,a:+k.a,r:'Child'})];
-  const addr=mk?`${mk.page?`Paper page ${mk.page}, ${rowsTxt(mk)} · `:''}Marked ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Entered on the spot · GPS ± ${NF.acc} m`;
+  const addr=mk?`${mk.code?`Code ${mk.code} · `:''}Marked ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Entered on the spot · GPS ± ${NF.acc} m`;
   const hh={i,id:'HH-'+(1001+i),ll:NF.ll,zone:'New',addr,m,cnt:{adults:NF.adults,older:NF.older},st:'pending',t:'',add:true,src:mk?'mark':'here',ts:Date.now()};
   if(mk)mk.hh=hh.id;
   const wasDoor=NF.atDoor;nfClose();
