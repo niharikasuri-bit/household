@@ -985,7 +985,7 @@ function renderNav(){
   const away=d>(S.navMin??Infinity)+20,z=zoneOf(h.ll);S.navZone=z;
   /* Deliver / Unable to deliver are always on the walking bar: on within 100 m (25–100 m asks for a photo first), off past 100 m */
   const off=z==='far'?' disabled':'';
-  const dl=`<div class="navdl">${z==='photo'?`<p>At the household but the map shows <span class="lvd">${fmtD(d)}</span>?</p>`:z==='far'?`<p>Get within 100 m of the household to deliver</p>`:''}<div class="dlb"><button class="btn sec" data-a="unable"${off}>Unable to deliver</button><button class="btn pri" data-a="visitphoto"${off}>Deliver Intervention</button></div></div>`;
+  const dl=`<div class="navdl">${z==='photo'?`<p>At the household but the map shows <span class="lvd">${fmtD(d)}</span>?</p>`:''}<div class="dlb"><button class="btn sec" data-a="unable"${off}>Unable to deliver</button><button class="btn pri" data-a="visitphoto"${off}>Deliver Intervention</button></div></div>`;
   sheet.innerHTML=nudge+`<button type="button" class="navc" data-a="navtoggle" aria-expanded="${!!S.navOpen}"><span class="nvi" aria-hidden="true">${I.home}</span><span class="nvt"><small>Walking to</small><b>${esc(h.m[0].n)}'s household</b><span><span class="lvd">${fmtD(d)}</span> · <span class="lvm">${mins(d)}</span><span class="lvaw"${away?'':' hidden'}> · moving away</span></span></span><svg class="nvch" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>${S.navOpen?'<div class="navx"><button type="button" class="lnk2" data-a="navstop">End trip</button></div>':''}${u?'':dl}`;
 }
 function renderSheet(){
