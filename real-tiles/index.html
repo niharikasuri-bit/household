@@ -623,8 +623,11 @@ const ME0=freeSpot([GROUPS[0][0][0]-0.0004,GROUPS[0][0][1]+0.0003],35);
 /* eligibility: a household is a target only if it has an eligible member (for now: a child under 5) */
 function elig(h){return h.m.some(p=>p.a<5)}
 const nElig=()=>HH.filter(elig).length,doneElig=()=>HH.filter(h=>elig(h)&&h.st==='visited').length;
-/* today's target: the 8 nearest eligible households; 3 were completed earlier this morning */
-const TGT=HH.filter(h=>h.st!=='refused'&&elig(h)).sort((a,b)=>hav(ME0,a.ll)-hav(ME0,b.ll)).slice(0,8);
+/* today's target: the 50 nearest eligible households; 3 were completed earlier this morning */
+/* today's plan is 50 households: the 50 nearest, each given a young child if the sample had none, so all can get SMC */
+const TODAY_N=50;
+HH.filter(h=>h.st!=='refused').sort((a,b)=>hav(ME0,a.ll)-hav(ME0,b.ll)).slice(0,TODAY_N).forEach(h=>{if(!elig(h)){const g=R()<.5?'M':'F';h.m.push({n:nm(g,h.m[0].n.split(' ').pop()),g,a:1+Math.floor(R()*4),r:'Child'})}});
+const TGT=HH.filter(h=>h.st!=='refused'&&elig(h)).sort((a,b)=>hav(ME0,a.ll)-hav(ME0,b.ll)).slice(0,TODAY_N);
 TGT.forEach((h,k)=>{h.tgt=true;if(k===1||k===4||k===6){h.st='visited';h.t=['7:42','8:15','8:51'][[1,4,6].indexOf(k)]}else if(h.st==='visited'){h.st='pending';h.t=''}});
 /* prototype sample: buildings with no household on them ("Not listed?"). A real app would take these from building footprints with no household pin */
 const UL=[];
