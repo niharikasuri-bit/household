@@ -511,11 +511,12 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .papb .pb{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--or);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
 .papb .pb[hidden],.papb[hidden]{display:none}.top{display:flex}
 /* paper step: big code to copy + looping writing picture */
-.wcode{display:flex;align-items:center;gap:12px;background:#f3f6f7;border-radius:12px;padding:12px;margin:10px 0 12px}
-.wbig{flex:1;display:flex;flex-direction:column;align-items:flex-start}
-.wbig b{font-size:44px;line-height:1.05;font-weight:800;color:var(--teal);letter-spacing:1px}
-.wbig span{font-size:22px;font-weight:700;color:var(--ink)}
-.panim{width:150px;height:104px;flex:none}
+.wh{font-size:17px;margin:8px 0 8px}
+.wcode{display:flex;align-items:center;gap:10px;background:#f3f6f7;border-radius:12px;padding:6px 10px;margin:0 0 10px}
+.wbig{flex:1;display:flex;align-items:baseline;gap:10px}
+.wbig b{font-size:32px;line-height:1.1;font-weight:800;color:var(--teal);letter-spacing:.5px}
+.wbig span{font-size:20px;font-weight:700;color:var(--ink)}
+.panim{width:84px;height:58px;flex:none}
 .panim .pwr{animation:pw 3.2s ease-in-out infinite}
 .panim .pencil{animation:pp 3.2s ease-in-out infinite}
 @keyframes pw{0%,10%{width:0}60%,90%{width:56px}100%{width:0}}
@@ -842,7 +843,7 @@ function renderDoor(){
   if(d.step==='paper'){
     /* no page or row numbers: show one short code + the time, big, with a moving picture of writing it on the sheet */
     const code=m.code||`H${MK.filter(x=>x.code).length+1}`;S.door.code=code;   /* H1, H2, H3 … in the order they were written */
-    sheet.innerHTML=`<div class="dk"><div class="d-ok">${I.chk}Location saved · ${t}</div><h2 class="d-h">Write this on your paper</h2><p class="d-p">Next to this household's names, so you can find them later.</p>
+    sheet.innerHTML=`<div class="dk"><div class="d-ok">${I.chk}Location saved · ${t}</div><h2 class="d-h wh">Write this next to the names on your paper</h2>
       <div class="wcode"><div class="wbig" aria-label="Code ${code}, time ${t}"><b>${code}</b><span>${t}</span></div>${PAPERANIM(code,t)}</div>
       <div class="d-acts"><button class="btn sec" data-a="doorback">Back</button><button class="btn pri" data-a="doorsave">Save · next household</button></div></div>`;
     return;
