@@ -208,7 +208,6 @@ button{cursor:pointer;touch-action:manipulation}
 .zoom{border-radius:14px;width:48px}
 .zoom .cbtn{width:48px;height:46px;border-radius:0}
 .zoom .cbtn+.cbtn{border-top:1px solid var(--line)}
-@media(pointer:coarse){.zoom{display:none}}
 .pgrow{display:flex;align-items:center;gap:12px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
 .pg{flex:1;font-size:13px;color:var(--mut)}
 .pg b{color:var(--ink);font-weight:700}
@@ -398,6 +397,9 @@ button{cursor:pointer;touch-action:manipulation}
 .hm .dot svg{display:block;flex:none}
 .hm .dot em{display:none;font-style:normal;font-weight:500}
 .words .hm .dot em{display:inline}
+.hm:not(.k-v):not(.k-x) .dot b,.hm .dot svg.ks{display:none}
+.words .hm:not(.k-v):not(.k-x) .dot b,.words .hm .dot svg.ks{display:block}
+.words .hm:not(.k-v):not(.k-x) .dot svg.hs{display:none}
 .hm.k-x{--c:#505a5f}
 .hm.sel .dot{height:26px;border-radius:13px;box-shadow:0 0 0 3px #0b0c0c,0 2px 6px rgba(0,0,0,.4)}
 .hm.flag .dot{box-shadow:0 0 0 3px #ea8d00,0 1px 2px rgba(0,0,0,.45)}
@@ -445,8 +447,6 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .vt{display:flex;width:max-content;align-items:center;gap:3px;margin:3px 0 2px;font-size:12px;font-weight:500;border-radius:10px;padding:2px 8px;line-height:1.2}
 .vt svg{width:12px;height:12px}
 .vt-visited{background:#e3f2ea;color:#005a30}.vt-pending{background:#fbe5e1;color:#a8271a}.vt-revisit{background:#fdf0dc;color:#7a4a00}.vt-refused{background:#eeefef;color:#3b4448}
-.toast{bottom:auto;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-8px)}
-.toast.on{transform:translate(-50%,0)}
 .erule{display:flex;gap:8px;align-items:flex-start;background:#e6eef2;color:#0b0c0c;border-radius:10px;padding:10px 12px;font-size:14px;margin:4px 0 12px}.erule svg{flex:none;color:#0B4B66;margin-top:1px}
 .erule.sm{font-size:13px;padding:8px 10px}
 .dkids{list-style:none;margin:0;padding:0}.dkids li{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;padding:9px 0;border-top:1px solid var(--line)}
@@ -491,7 +491,6 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .sbody{padding-top:6px;padding-bottom:14px}
 .sbody .pgrow{padding-left:0;padding-right:0}
 /* visual cleanup: fewer map controls, one button style (12px radius, 48px), calm labels, even sheet spacing */
-.ctrls .zoom{display:none}
 .ctrls{gap:10px}.cbtn,.base{border-radius:12px}
 .mkh{height:48px;border-radius:12px;padding:0 16px 0 12px}
 .nx{padding:12px 16px 12px;gap:8px;align-items:center}
@@ -534,6 +533,19 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 40px)}.toast.act b{white-space:nowrap}
 .tundo{margin-left:auto;border:0;background:none;color:#ffb98f;font-weight:700;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline}
 .pfull{width:100%;height:48px;font-size:16px;border-radius:12px}
+.pfar.pnote{color:#3b4448}
+/* GPS far from the household: a photo of the door as proof, then deliver */
+.acts.two{flex-direction:column;gap:8px}.acts.two .btn{flex:none;width:100%;height:48px;border-radius:12px}
+.navdl .dlb{display:flex;gap:8px}.navdl .dlb .btn{flex:1;min-width:0;width:auto;padding:0 8px;font-size:15px}
+.navdl{padding:12px 16px 14px;background:#f3f4f4;border-top:1px solid #d8dcdd}.navdl p{margin:0 0 10px;font-size:14px;color:#3b4448}.navdl .btn{width:100%;height:48px;border-radius:12px}
+.spp{font-size:14px;margin:0;color:#3b4448}
+.cam{position:relative;margin:12px 0 0;height:200px;border-radius:12px;overflow:hidden;background:#0b0c0c}
+.cam svg{width:100%;height:100%;display:block}
+.cam .cstamp{position:absolute;left:8px;bottom:8px;background:rgba(11,12,12,.72);color:#fff;font:500 12px/1.35 Roboto,sans-serif;padding:4px 7px;border-radius:6px}
+.cam .cframe{position:absolute;inset:14px;border:2px solid rgba(255,255,255,.75);border-radius:8px;pointer-events:none}
+.cam.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:cfl .35s ease-out forwards}@keyframes cfl{to{opacity:0}}
+.shut{display:block;margin:12px auto 0;width:64px;height:64px;border-radius:50%;border:4px solid var(--or);background:#fff;padding:0}.shut i{display:block;width:46px;height:46px;margin:auto;border-radius:50%;background:var(--or)}
+@media(prefers-reduced-motion:reduce){.cam.flash::after{animation:none;opacity:0}}
 .pfar{margin:6px 0 0;font-size:14px;color:#b91900;min-height:0}.pfar:empty{display:none}
 .nf-lcard{overflow:hidden;max-height:200px;transition:max-height .4s ease,opacity .3s,margin .4s,padding .4s}.nf-lcard.gone{max-height:0;opacity:0;margin:0;padding-top:0;padding-bottom:0;border:0}
 @media(prefers-reduced-motion:reduce){.nf-lcard{transition:none}}
@@ -692,11 +704,12 @@ street.addTo(map);
 
 const kind=h=>h.st==='visited'?'v':h.st==='refused'?'x':'t';   /* every household is a target: blue until delivered */
 /* the pin says what it is: a house, how many children get medicine there, or a tick once done */
-const HSV='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#fff"/></svg>';
+const HSV='<svg class="hs" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#fff"/></svg>';
+const KSV='<svg class="ks" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.5" fill="#fff"/><path d="M6.5 22v-7.5A5.5 5.5 0 0 1 17.5 14.5V22z" fill="#fff"/></svg>';
 const pinIn=h=>{const k=kind(h),n=u5(h);
   if(k==='v')return `${HSV}<b>✓</b><em>Done</em>`;
   if(k==='x')return `${HSV}<b>✕</b><em>Refused</em>`;
-  return `${HSV}<b>${n}</b><em>${n>1?'children':'child'}</em>`};
+  return `${HSV}${KSV}<b>${n}</b><em>${n>1?'children':'child'}</em>`};   /* zoomed out: household icon only; zoomed in: child icon + "2 children" */
 const icon=h=>L.divIcon({className:'hmw',iconSize:[28,28],iconAnchor:[14,14],
   html:`<div class="hm k-${kind(h)}${h.flag?' flag':''}${h.i===S.sel||h.i===S.peek?' sel':''}${h.i===S.next?' next':''}"><span class="rad"></span><span class="rad r2"></span><span class="dot">${pinIn(h)}</span><span class="tag">${esc(tagText(h))}</span></div>`});
 /* cluster: a donut pie of visited (green), today's target (blue) and not visited (red), count in the middle */
@@ -812,7 +825,7 @@ function refresh(){
   $('hv').setAttribute('aria-checked',S.hv);
   const fc=(S.f.st!=='all')+(S.f.size!=='any')+S.f.u5;
   
-  $('map').classList.toggle('hassel',S.sel!=null||!!S.door||!!S.place||S.ulSel!=null||S.resume!=null);
+  $('map').classList.toggle('hassel',(S.sel!=null&&S.nav==null)||!!S.door||!!S.place||S.ulSel!=null||S.resume!=null);
   drawMarks();drawUL();
   renderSheet();
 }
@@ -906,14 +919,18 @@ function navLive(h){   /* distance + "moving away" in the trip bar, no pop-ups *
   const d=dist(S.me,h.ll);S.navMin=Math.min(S.navMin??Infinity,d);const away=d>S.navMin+20;
   sheet.querySelectorAll('.lvd').forEach(e=>e.textContent=fmtD(d));sheet.querySelectorAll('.lvm').forEach(e=>e.textContent=mins(d));
   const aw=sheet.querySelector('.lvaw');if(aw)aw.hidden=!away;
+  if(S.peek==null&&zoneOf(h.ll)!==S.navZone)renderSheet();
 }
 function renderNav(){
   const h=HH[S.nav],d=dist(S.me,h.ll);
   const u=S.nudge!=null?UL[S.nudge]:null;
   const nudge=u?`<div class="nudge" role="alert"><div class="nd-h"><span class="ulm on st"><b>?</b></span><div><b>Building with no household</b><small>On your way · ${fmtD(dist(S.me,u.ll))} away. Is there a household here?</small></div></div>
     <div class="d-acts yn"><button class="btn sec" data-a="ulno">Not a household</button><button class="btn pri" data-a="uladd">Add household</button></div><button class="lnk2" data-a="ulskip">Keep going</button></div>`:'';
-  const away=d>(S.navMin??Infinity)+20;
-  sheet.innerHTML=nudge+`<button type="button" class="navc" data-a="navtoggle" aria-expanded="${!!S.navOpen}"><span class="nvi" aria-hidden="true">${I.home}</span><span class="nvt"><small>Walking to</small><b>${esc(h.m[0].n)}'s household</b><span><span class="lvd">${fmtD(d)}</span> · <span class="lvm">${mins(d)}</span><span class="lvaw"${away?'':' hidden'}> · moving away</span></span></span><svg class="nvch" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>${S.navOpen?'<div class="navx"><button type="button" class="lnk2" data-a="navstop">End trip</button></div>':''}${u?'':'<div class="navhint"><p><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11L11 4l8 7v9H3z"/><path d="M19 2v6M16 5h6"/></svg><span>On your way, if you find a household we missed, please add it.</span></p><button class="navlink" data-a="navadd">Add missing household</button></div>'}`;
+  const away=d>(S.navMin??Infinity)+20,z=zoneOf(h.ll);S.navZone=z;
+  /* Deliver / Unable to deliver are always on the walking bar: on within 100 m (25–100 m asks for a photo first), off past 100 m */
+  const off=z==='far'?' disabled':'';
+  const dl=`<div class="navdl">${z==='photo'?`<p>At the household but the map shows <span class="lvd">${fmtD(d)}</span>?</p>`:z==='far'?`<p>Get within 100 m of the household to deliver</p>`:''}<div class="dlb"><button class="btn sec" data-a="unable"${off}>Unable to deliver</button><button class="btn pri" data-a="visitphoto"${off}>Deliver Intervention</button></div></div>`;
+  sheet.innerHTML=nudge+`<button type="button" class="navc" data-a="navtoggle" aria-expanded="${!!S.navOpen}"><span class="nvi" aria-hidden="true">${I.home}</span><span class="nvt"><small>Walking to</small><b>${esc(h.m[0].n)}'s household</b><span><span class="lvd">${fmtD(d)}</span> · <span class="lvm">${mins(d)}</span><span class="lvaw"${away?'':' hidden'}> · moving away</span></span></span><svg class="nvch" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>${S.navOpen?'<div class="navx"><button type="button" class="lnk2" data-a="navstop">End trip</button></div>':''}${u?'':dl}`;
 }
 function renderSheet(){
   $('lmap').classList.toggle('navon',S.nav!=null);
@@ -959,8 +976,10 @@ function renderSheet(){
     const lab={t:h.st==='revisit'?'Revisit':'To deliver',v:'Visited',x:'Refused'}[k];
     const pill=`<span class="pill p-${k}"><i></i>${lab}${h.t?' · '+h.t:''}</span>`;
     /* one clear action: at the house (within 25 m) you deliver; anywhere else the app takes you there */
-    const near=d<=25;
-    const pri=!near?`<button class="btn pri" data-a="${S.peek!=null?'navswitch':'nav'}">${S.peek!=null?'Take me here instead':'Take me there'} · ${fmtD(d)}</button>`:h.st==='visited'?'':`<button class="btn pri" data-a="visit">${h.st==='revisit'?'Revisit':'Deliver Intervention'}</button>`;
+    /* GPS 25–100 m away: the worker may be at the door anyway, so Deliver stays, behind a photo of the door */
+    const z=zoneOf(h.ll);S.cardZone=z;
+    const tk=`<button class="btn pri" data-a="${S.peek!=null?'navswitch':'nav'}">${S.peek!=null?'Take me here instead':'Take me there'} · ${fmtD(d)}</button>`;
+    const pri=z==='near'?(h.st==='visited'?'':`<button class="btn pri" data-a="visit">${h.st==='revisit'?'Revisit':'Deliver Intervention'}</button>`):(z==='photo'&&h.st!=='visited'&&h.st!=='refused'?`<button class="btn sec" data-a="visitphoto">${h.st==='revisit'?'Revisit':'Deliver Intervention'}</button>`:'')+tk;
     sheet.innerHTML=`${handle()}
     <div class="dh"><div>${pill}${h.i===S.next?' <span class="pill p-t"><i></i>Next</span>':''}<h2>${esc(h.m[0].n)}</h2><p>Household head · ${hd.a} yrs · ${hd.g==='M'?'Male':hd.g==='O'?'Other':'Female'}</p>${h.flag?`<p class="flg">${I.warn}Location may be wrong: saved from the same spot as ${esc(h.flag)} a few minutes apart, so it was likely typed in later</p>`:''}</div><button class="ib" data-a="close" aria-label="Close household details">${I.x}</button></div>
     <div class="body">
@@ -968,7 +987,7 @@ function renderSheet(){
       ${rest.length?`<h3>Other members (${rest.length})</h3>`:h.cnt&&(h.cnt.adults+h.cnt.older)?'':`<h3>No other members</h3>`}
       <ul class="mem">${list.map(p=>`<li${p===fp?' class="fnd"':''}><span class="av">${I.user}</span><div><b>${esc(pn(h,p))}${p===fp?' <span class="sim">You searched</span>':''}</b><small>${p.n?'':'No name yet · '}${ageTxt(p)} · ${p.g==='M'?'Male':p.g==='O'?'Other':'Female'}</small></div></li>`).join('')}</ul>${h.cnt&&(h.cnt.adults+h.cnt.older)?`<p class="nf-cnt">Also ${h.cnt.adults} other adult${h.cnt.adults===1?'':'s'} and ${h.cnt.older} older child${h.cnt.older===1?'':'ren'} (5–14) · names not recorded</p>`:''}
     </div>
-    ${pri?`<div class="acts">${pri}</div>`:''}`;
+    ${pri?`<div class="acts${pri.includes('visitphoto')?' two':''}">${pri}</div>`:''}`;
   }
 }
 function setBig(b){
@@ -1021,6 +1040,10 @@ sheet.addEventListener('click',e=>{
   else if(a==='more'){memOpen=!memOpen;renderSheet()}
   else if(a==='dir'){frame([S.me,h.ll],14,19)}
   else if(a==='visit')visitModal(S.peek!=null?HH[S.peek]:h);
+  else if(a==='unable'){const t=HH[S.nav];if(zoneOf(t.ll)==='near')unableModal(t,null);else photoModal(t.ll,'Continue',p=>unableModal(t,p))}
+  else if(a==='visitphoto'){const t=S.peek!=null?HH[S.peek]:S.nav!=null?HH[S.nav]:h;
+    const go=p=>{t.proof=p;S.peek=null;S.nav=null;select(t.i,true);visitModal(t)};
+    if(zoneOf(t.ll)==='near')go(null);else photoModal(t.ll,t.st==='revisit'?'Revisit':'Deliver Intervention',go)}
   else if(a==='reg')regModal();
   else if(a==='enter')regModal(b.dataset.m);
   else if(a==='doorfill')regModal('m'+S.door.m.n);
@@ -1031,12 +1054,7 @@ sheet.addEventListener('click',e=>{
   else if(a==='uladd'){const u=UL[S.nudge??S.ulSel];S.nudge=null;S.ulSel=null;startPlace({ll:u.ll,ul:u.i})}
   else if(a==='resume'){const t=HH[S.resume];S.resume=null;startNav(t)}
   else if(a==='resumeend'){S.resume=null;refresh()}
-  else if(a==='placeok'){
-    const c=map.getCenter(),acc=S.place.acc,ul=S.place.ul;endPlace();if(ul!=null)UL[ul].st='added';
-    const m={n:MK.length+1,k:'tap',ll:[c.lat,c.lng],ts:Date.now(),acc,hh:null};MK.push(m);
-    S.door={m,step:'choose'};refresh();sheet.querySelector('[data-a=doorfill]').focus();
-    toast(`<span><b>Location saved</b><br>${plusCode(m.ll[0],m.ll[1])}</span><button class="tundo" data-undo>Undo</button>`,6000,()=>{   /* just in case: take the pin back and place it again */
-      const i=MK.indexOf(m);if(i>-1)MK.splice(i,1);S.door=null;if(ul!=null)UL[ul].st=null;startPlace({ll:m.ll})})}
+  else if(a==='placeok'){const c=map.getCenter();if(S.place.z==='photo')photoModal([c.lat,c.lng],'Confirm location',p=>placeSave(c,p));else placeSave(c)}
   else if(a==='dooryes'){S.door.step='choose';renderSheet();sheet.querySelector('[data-a=doorfill]').focus()}
   else if(a==='doorno'){   /* not missed: it's a household already on the map, so drop the mark and open the nearest one */
     MK.splice(MK.indexOf(S.door.m),1);S.door=null;
@@ -1068,6 +1086,31 @@ function openModal(html,onClick){
 function closeModal(){modal.hidden=true;modal.innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
 modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 L.DomEvent.disableClickPropagation(modal);L.DomEvent.disableScrollPropagation(modal);
+
+/* GPS can be off at the door. Within 25 m: deliver as usual. 25–100 m: take a photo of the door first, saved as proof. Past 100 m: go closer */
+const NEAR=25,FAR=100;
+const zoneOf=ll=>{const d=dist(S.me,ll);return d<=NEAR?'near':d<=FAR?'photo':'far'};
+const DOORPIC=`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="200" fill="#9fd0e6"/><rect y="150" width="300" height="50" fill="#cdb489"/>
+  <path d="M30 70L150 18l120 52z" fill="#8a8f92"/><rect x="45" y="68" width="210" height="86" fill="#e8d9b8"/><rect x="128" y="88" width="44" height="66" fill="#6b4a2b"/><circle cx="164" cy="122" r="2.5" fill="#e0c068"/>
+  <rect x="68" y="92" width="36" height="28" fill="#3f5b6b"/><rect x="196" y="92" width="36" height="28" fill="#3f5b6b"/><circle cx="282" cy="120" r="24" fill="#4f7f3a"/><rect x="278" y="136" width="7" height="20" fill="#6b4a2b"/></svg>`;
+/* the photo is taken in the app's camera only (no gallery, so an old photo can't be reused); time and GPS are stamped on it */
+function photoModal(ll,go,after){
+  const d=Math.round(dist(S.me,ll)),acc=3+Math.round(Math.random()*4);let shot=null;
+  const stamp=()=>{const t=new Date();return `${fmtT(t.getTime())} · ${t.getDate()} ${t.toLocaleString('en',{month:'short'})} ${t.getFullYear()}<br>${S.me[0].toFixed(5)}, ${S.me[1].toFixed(5)} · ± ${acc} m`};
+  const inner=()=>shot?
+    `<div class="cam flash">${DOORPIC}<span class="cstamp">${shot.st}</span></div>
+     <div class="mfoot"><button class="btn sec" data-ph="again">Take again</button><button class="btn pri" data-ph="ok">${go}</button></div>`:
+    `<div class="cam">${DOORPIC}<span class="cframe"></span></div>
+     <button class="shut" data-ph="shoot" aria-label="Take photo"><i></i></button>
+     <div class="mfoot"><button class="btn sec" data-m="close">Cancel</button></div>`;
+  const view=()=>{modal.querySelector('.mbody').innerHTML=inner();modal.querySelector(shot?'[data-ph=ok]':'[data-ph=shoot]').focus()};
+  openModal(`<h2 id="mt">Take a photo of the household’s door</h2><p class="spp">The map shows you ${d} m from the household. The photo shows you were here.</p><div class="mbody">${inner()}</div>`,e=>{
+    const b=e.target.closest('[data-ph]');if(!b)return;const k=b.dataset.ph;
+    if(k==='shoot'){shot={st:stamp(),ts:Date.now()};view()}
+    else if(k==='again'){shot=null;view()}
+    else if(k==='ok'){closeModal();after({k:'photo',d,ts:shot.ts,ll:S.me.slice(),acc})}});
+  modal.querySelector('[data-ph=shoot]').focus();
+}
 
 /* ---------- Deliver Intervention: one child at a time: check eligibility, then give, then next ---------- */
 const SMCQ=[
@@ -1152,11 +1195,19 @@ function visitModalOld(h){
     const o=e.target.closest('[data-o]');if(!o)return;closeModal();record(h,o.dataset.o);
   });
 }
+/* Unable to deliver (from the walking bar): after the photo, say why */
+function unableModal(h,proof){
+  openModal(`<h2 id="mt">Why couldn’t you deliver?</h2><p>${esc(h.m[0].n)}’s household</p>
+  <button class="opt" data-o="revisit"><span class="ic" style="background:#fdf0dc;color:var(--amber)">${I.clock}</span><span><b>Nobody home</b><small>Keep on the map to revisit later</small></span></button>
+  <button class="opt" data-o="refused"><span class="ic" style="background:#eeefef;color:#4b5256">${I.ban}</span><span><b>Refused</b><small>Household declined the visit</small></span></button>
+  <div class="mfoot"><button class="btn sec" data-m="close">Cancel</button></div>`,e=>{
+    const o=e.target.closest('[data-o]');if(!o)return;closeModal();h.proof=proof;S.nav=null;S.peek=null;record(h,o.dataset.o)});
+}
 function record(h,st){
   const now=new Date();h.st=st;h.t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
   const onTrip=S.nav!=null&&S.peek===h.i;
   if(onTrip){S.peek=null;refresh();toast(`<b>Visit recorded</b><br>Continuing to ${esc(HH[S.nav].m[0].n)}'s household`);return}
-  S.me=freeSpot(h.ll,30);S.sel=null;prevView=null;S.skip=[];refresh();
+  S.me=freeSpot(h.ll,30);S.sel=null;prevView=null;S.skip=st==='revisit'?[h.i]:[];refresh();   /* nobody home: don't offer the same household again straight away */
   const done=doneElig(),tot=nElig(),n=S.next!=null?HH[S.next]:null;
   const msg=st==='visited'?`<b>Visit recorded</b> · ${h.tgt?`${tgtDone()}/${TGT.length} locations today · ${done}/${tot} target`:`${done}/${tot} target`}`:st==='revisit'?'<b>Marked for revisit</b>':'<b>Marked as refused</b>';
   toast(msg+(n?`<br>Next up: ${esc(n.m[0].n)}, ${fmtD(dist(S.me,n.ll))}`:''));
@@ -1623,12 +1674,20 @@ function renderPlace(){
   <p class="pfar" id="pfar" role="status"></p></div>`;
   placeCheck();
 }
-/* the pin must stay within 5 m of where the worker stands: past that, Confirm location turns off */
-const PLACE_MAX=5;
+/* pin within 25 m of the worker: confirm as usual; 25–100 m: take a photo first; past 100 m: Confirm location turns off */
 function placeCheck(){
-  const b=sheet.querySelector('[data-a=placeok]'),f=$('pfar');if(!b||!f)return;
-  const c=map.getCenter(),d=Math.round(dist([c.lat,c.lng],S.me)),far=d>PLACE_MAX;
-  b.disabled=far;f.textContent=far?`Move the pin closer to where you are · now ${d} m away`:'';
+  const b=sheet.querySelector('[data-a=placeok]'),f=$('pfar');if(!b||!f||!S.place)return;
+  const c=map.getCenter(),d=Math.round(dist([c.lat,c.lng],S.me)),z=d<=NEAR?'near':d<=FAR?'photo':'far';S.place.z=z;
+  b.disabled=z==='far';b.textContent=z==='photo'?'Take photo and confirm':'Confirm location';
+  f.textContent=z==='far'?`Move the pin closer to where you are · now ${d} m away`:z==='photo'?`Pin is ${d} m from you · take a photo of the household’s door to confirm`:'';
+  f.classList.toggle('pnote',z==='photo');
+}
+function placeSave(c,proof){
+  const acc=S.place.acc,ul=S.place.ul;endPlace();if(ul!=null)UL[ul].st='added';
+  const m={n:MK.length+1,k:'tap',ll:[c.lat,c.lng],ts:Date.now(),acc,hh:null,proof:proof||null};MK.push(m);
+  S.door={m,step:'choose'};refresh();sheet.querySelector('[data-a=doorfill]').focus();
+  toast(`<span><b>Location saved</b><br>${plusCode(m.ll[0],m.ll[1])}</span><button class="tundo" data-undo>Undo</button>`,6000,()=>{   /* just in case: take the pin back and place it again */
+    const i=MK.indexOf(m);if(i>-1)MK.splice(i,1);S.door=null;if(ul!=null)UL[ul].st=null;startPlace({ll:m.ll})})
 }
 map.on('move',()=>{if(S.place){const e=$('pcd');if(e){const c=map.getCenter();e.textContent=plusCode(c.lat,c.lng)}placeCheck()}});
 $('mkh').addEventListener('click',startPlace);
@@ -1665,7 +1724,7 @@ function moveBy(dir){
     rlab.setLatLng([(S.me[0]+h.ll[0])/2,(S.me[1]+h.ll[1])/2]);const rl=rlab.getElement();if(rl)rl.querySelector('.rl').textContent=fmtD(d);
     if(S.nav!=null)navLive(h);else{sheet.querySelectorAll('.lvd').forEach(e=>e.textContent=fmtD(d));sheet.querySelectorAll('.lvm').forEach(e=>e.textContent=mins(d))}
     if(S.nav!=null&&d<=12)arrive(h);
-    else if(S.nav==null&&S.sel!=null){const near=d<=25,was=!!sheet.querySelector('[data-a=visit]');if(near!==was)renderSheet()}}
+    else if(S.nav==null&&S.sel!=null&&zoneOf(h.ll)!==S.cardZone)renderSheet()}
   if(!map.getBounds().pad(-.2).contains(S.me))map.panTo(S.me,{animate:!RM.matches});
 }
 let mvT=0;
