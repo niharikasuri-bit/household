@@ -511,17 +511,17 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .papb .pb{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--or);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
 .papb .pb[hidden],.papb[hidden]{display:none}.top{display:flex}
 /* paper step: big code to copy + looping writing picture */
-.wh{font-size:17px;margin:8px 0 8px}
+.wh{font-size:17px;margin:8px 0 2px}.wp{font-size:13px;margin:0 0 8px}
 .wcode{display:flex;align-items:center;gap:10px;background:#f3f6f7;border-radius:12px;padding:6px 10px;margin:0 0 10px}
-.wbig{flex:1;display:flex;align-items:baseline;gap:10px}
-.wbig b{font-size:32px;line-height:1.1;font-weight:800;color:var(--teal);letter-spacing:.5px}
-.wbig i{font-style:normal;font-size:15px;color:#505a5f}
-.panim{width:84px;height:58px;flex:none}
+.wbig{flex:none;display:flex;flex-direction:column;align-items:center;gap:0}
+.wbig b{font-size:28px;line-height:1.1;font-weight:800;color:var(--teal);letter-spacing:.5px}.wbig b.wt{font-size:20px}
+.wbig i{font-style:normal;font-size:13px;color:#505a5f;line-height:1.2}
+.panim{flex:1;min-width:0;height:auto;max-height:84px}
 .panim .pwr{animation:pw 3.2s ease-in-out infinite}
 .panim .pencil{animation:pp 3.2s ease-in-out infinite}
-@keyframes pw{0%,10%{width:0}60%,90%{width:56px}100%{width:0}}
-@keyframes pp{0%,10%{transform:translate(92px,74px)}60%,90%{transform:translate(146px,74px)}100%{transform:translate(92px,74px)}}
-@media(prefers-reduced-motion:reduce){.panim .pwr{animation:none;width:56px}.panim .pencil{animation:none;transform:translate(146px,74px)}}
+@keyframes pw{0%,10%{width:0}60%,90%{width:44px}100%{width:0}}
+@keyframes pp{0%,10%{transform:translate(148px,46px)}60%,90%{transform:translate(188px,46px)}100%{transform:translate(148px,46px)}}
+@media(prefers-reduced-motion:reduce){.panim .pwr{animation:none;width:44px}.panim .pencil{animation:none;transform:translate(188px,46px)}}
 /* Visited tab filter chips */
 .vfc{display:flex;gap:8px;padding:4px 0 8px}
 .vfb{height:36px;border-radius:18px;border:1.5px solid #b1b4b6;background:#fff;color:var(--ink);font-size:14px;font-weight:500;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
@@ -657,16 +657,15 @@ function freeMk(p,minD){
 MK[1].code='H1';MK[2].code='H2';
 S.last={page:1,row:7};S.door=null;
 /* a looping picture: a paper sheet with names, and a pencil writing the code and time beside the newest one */
-const PAPERANIM=(code,t)=>`<svg class="panim" viewBox="0 0 150 104" aria-hidden="true">
-  <rect x="4" y="4" width="142" height="96" rx="4" fill="#fffdf6" stroke="#d6d0bf"/>
-  <line x1="4" y1="22" x2="146" y2="22" stroke="#c84c0e" stroke-opacity=".35"/><line x1="26" y1="4" x2="26" y2="100" stroke="#c84c0e" stroke-opacity=".35"/>
-  ${[34,48,62,76,90].map(y=>`<line x1="4" y1="${y}" x2="146" y2="${y}" stroke="#e6e1d3"/>`).join('')}
-  <path d="M32 31q8-4 16 0t16 0 14 0M32 45q10-4 18 0t14 0M32 59q8-4 14 0t18 0" fill="none" stroke="#7a8288" stroke-width="1.6" stroke-linecap="round"/>
-  <rect x="28" y="64" width="116" height="13" rx="2" fill="#fbeee8"/>
-  <path d="M32 73q8-4 16 0t16 0 12 0" fill="none" stroke="#7a8288" stroke-width="1.6" stroke-linecap="round"/>
-  <clipPath id="pwc"><rect class="pwr" x="90" y="64" width="0" height="13"/></clipPath>
-  <text x="100" y="74.5" clip-path="url(#pwc)" font-size="10" font-weight="700" fill="#0B4B66" font-family="Comic Sans MS,Segoe Print,cursive">${code}</text>
-  <g class="pencil"><path d="M0 0l3-9 4 1.5-3 9z" fill="#ea8d00" stroke="#7a4b00" stroke-width=".6"/><path d="M0 0l1.2-3.6 2.2.8z" fill="#363636"/></g>
+const PAPERANIM=(code,t)=>`<svg class="panim" viewBox="0 0 230 76" aria-hidden="true">
+  <rect x="1.5" y="1.5" width="227" height="73" rx="5" fill="#fffdf6" stroke="#d6d0bf"/>
+  <text x="10" y="13" font-size="8" fill="#7a8288">Name</text><text x="104" y="13" font-size="8" fill="#7a8288">Age</text>
+  ${[18,38,58].map(y=>`<line x1="2" y1="${y}" x2="228" y2="${y}" stroke="#e6e1d3"/>`).join('')}
+  <g font-family="Segoe Print,Comic Sans MS,cursive" font-size="12" fill="#363636"><text x="10" y="33">Amina Saide</text><text x="106" y="33">34</text><text x="10" y="53">Ali Saide</text><text x="108" y="53">3</text></g>
+  <path d="M128 22q6 0 6 7v5q0 4 5 4q-5 0-5 4v5q0 7-6 7" fill="none" stroke="#C84C0E" stroke-width="1.6" stroke-linecap="round"/>
+  <clipPath id="pwc"><rect class="pwr" x="146" y="20" width="0" height="34"/></clipPath>
+  <text x="148" y="45" clip-path="url(#pwc)" font-size="22" font-weight="700" fill="#C84C0E" font-family="Segoe Print,Comic Sans MS,cursive">${code}</text>
+  <g class="pencil"><path d="M0 0l4-13 6 2-4 13z" fill="#ea8d00" stroke="#7a4b00" stroke-width=".7"/><path d="M0 0l1.6-5.2 3 1z" fill="#363636"/></g>
 </svg>`;
 const rowsTxt=m=>m.rowTo&&m.rowTo!==m.row?`rows ${m.row}–${m.rowTo}`:`row ${m.row}`;
 const openMarks=()=>MK.filter(m=>!m.hh).sort((a,b)=>a.ts-b.ts);
@@ -855,8 +854,8 @@ function renderDoor(){
   if(d.step==='paper'){
     /* no page or row numbers: show one short code + the time, big, with a moving picture of writing it on the sheet */
     const code=m.code||`H${MK.filter(x=>x.code).length+1}`;S.door.code=code;   /* H1, H2, H3 … in the order they were written */
-    sheet.innerHTML=`<div class="dk"><div class="d-ok">${I.chk}Location saved · ${t}</div><h2 class="d-h wh">Write either one next to the names</h2>
-      <div class="wcode"><div class="wbig" aria-label="Code ${code} or time ${t}"><b>${code}</b><i>or</i><b>${t}</b></div>${PAPERANIM(code,t)}</div>
+    sheet.innerHTML=`<div class="dk"><div class="d-ok">${I.chk}Location saved · ${t}</div><h2 class="d-h wh">Note one of these on your paper</h2><p class="d-p wp">Only to help you remember which household this is when you add the details later.</p>
+      <div class="wcode">${PAPERANIM(code,t)}<div class="wbig" aria-label="Code ${code} or time ${t}"><b>${code}</b><i>or</i><b class="wt">${t}</b></div></div>
       <div class="d-acts"><button class="btn sec" data-a="doorback">Back</button><button class="btn pri" data-a="doorsave">Save · next household</button></div></div>`;
     return;
   }
