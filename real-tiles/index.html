@@ -522,6 +522,11 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 @keyframes pw{0%,10%{width:0}60%,90%{width:56px}100%{width:0}}
 @keyframes pp{0%,10%{transform:translate(92px,74px)}60%,90%{transform:translate(146px,74px)}100%{transform:translate(92px,74px)}}
 @media(prefers-reduced-motion:reduce){.panim .pwr{animation:none;width:56px}.panim .pencil{animation:none;transform:translate(146px,74px)}}
+/* Visited tab filter chips */
+.vfc{display:flex;gap:8px;padding:4px 0 8px}
+.vfb{height:36px;border-radius:18px;border:1.5px solid #b1b4b6;background:#fff;color:var(--ink);font-size:14px;font-weight:500;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.vfb[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.vfb .hot{min-width:20px;height:20px;border-radius:10px;background:var(--or);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
 </style>
 </head>
 <body>
@@ -922,11 +927,18 @@ function renderSheet(){
     const list=todo.length?todo.map(t=>{const nx=t.i===S.next,near=dist(S.me,t.ll)<=25;return `<li${nx?' class="lnx"':''}><button class="tr" data-a="open-hh" data-i="${t.i}"><span class="kd k-${kind(t)}${nx?' nx1':''}"></span><span class="tn"><b>${esc(t.m[0].n)}${nx?' <em class="ntag">Next</em>':''}</b><small>${t.m.length} members · ${fmtD(dist(S.me,t.ll))}</small></span>${nx?'':`<span class="ts ${t.st==='visited'?'ok':t.st==='pending'?'td':''}">${t.st==='visited'?'Done '+t.t:t.st==='pending'?'To deliver':ST[t.st]}</span>`}</button>${nx?`<button class="btn pri lgo" data-a="go">${near?'Deliver':'Take me there'}</button>`:''}</li>`}).join(''):'<li><p class="tabe">All of today\'s households are visited.</p></li>';
     const om=openMarks().filter(m=>m.k==='tap');   /* only households marked at the door; phone stops are not shown */
     const mlist=om.length?`<ul class="tl">${om.map(m=>`<li><button class="tr" data-a="enter" data-m="m${m.n}"><span class="mki" aria-hidden="true">${HSV}</span><span class="tn"><b>${mkName(m)}</b><small>${mkDesc(m)}</small></span><span class="ts td">Enter details</span></button></li>`).join('')}</ul>`:'<p class="tabe">Nothing to enter. Households you write on paper show up here.</p>';
-    /* two different jobs, two tabs: To visit (the next household; pull up for the whole list) and From paper (households to enter) */
-    const big=sheet.classList.contains('big'),tab=S.tab==='paper'?'paper':'visit',left=todo.length;
-    const T=(t,l,c,hot)=>`<button role="tab" data-a="tab" data-t="${t}" aria-selected="${tab===t}">${l}${c?` <span${hot?' class="hot"':''}>${c}</span>`:''}</button>`;
-    const tabs=`<div class="tabs stabs" role="tablist">${T('visit','To visit',left)}${T('paper','From paper',om.length,1)}</div>`;
-    const body=tab==='paper'?`<div class="body sbody">${mlist}</div>`:big?`<div class="body sbody">${pg}<ul class="tl">${list}</ul></div>`:row;
+    /* two tabs: Not visited (the next household; pull up for the list) and Visited (delivered in the app + written on paper, with an On paper filter) */
+    const big=sheet.classList.contains('big'),tab=S.tab==='done'?'done':'visit',left=todo.length;
+    const tm=x=>{const[h,m]=String(x).split(':');return (+h)*60+(+m)||0};
+    const dn=TGT.filter(t=>t.st!=='pending'&&t.st!=='revisit');
+    const vrows=[...dn.map(t=>({k:tm(t.t),html:`<li><button class="tr" data-a="open-hh" data-i="${t.i}"><span class="kd k-${kind(t)}"></span><span class="tn"><b>${esc(t.m[0].n)}</b><small>Delivered in the app${t.t?' · '+t.t:''}</small></span><span class="ts ${t.st==='visited'?'ok':''}">${t.st==='visited'?'Done':ST[t.st]}</span></button></li>`})),
+      ...om.map(m=>({k:tm(fmtT(m.ts)),p:1,html:`<li><button class="tr" data-a="enter" data-m="m${m.n}"><span class="mki" aria-hidden="true">${HSV}</span><span class="tn"><b>${mkName(m)}</b><small>${mkDesc(m)}</small></span><span class="ts td">Enter details</span></button></li>`}))].sort((x,y)=>y.k-x.k);
+    const vf=S.vf==='paper'?'paper':'all',shown=vf==='paper'?vrows.filter(r=>r.p):vrows;
+    const chips=`<div class="vfc" role="group" aria-label="Show"><button class="vfb" data-a="vf" data-f="all" aria-pressed="${vf==='all'}">All</button><button class="vfb" data-a="vf" data-f="paper" aria-pressed="${vf==='paper'}">On paper${om.length?` <span class="hot">${om.length}</span>`:''}</button></div>`;
+    const vbody=`<div class="body sbody">${chips}${shown.length?`<ul class="tl">${shown.map(r=>r.html).join('')}</ul>`:`<p class="tabe">${vf==='paper'?'Nothing to enter. Households you write on paper show up here.':'No households visited yet today.'}</p>`}</div>`;
+    const T=(t,l,c,hot)=>`<button role="tab" data-a="tab" data-t="${t}" aria-selected="${tab===t}">${l}${c?` <span>${c}</span>`:''}${hot?` <span class="hot" aria-label="${hot} on paper">${hot}</span>`:''}</button>`;
+    const tabs=`<div class="tabs stabs" role="tablist">${T('visit','Not visited',left)}${T('done','Visited',vrows.length,om.length)}</div>`;
+    const body=tab==='done'?vbody:big?`<div class="body sbody">${pg}<ul class="tl">${list}</ul></div>`:row;
     sheet.innerHTML=handle()+tabs+body;
   }else{
     const d=dist(S.me,h.ll),rest=h.m.slice(1),list=S.hl>0&&h.m[S.hl]?[h.m[S.hl],...rest.filter(p=>p!==h.m[S.hl])]:rest,hd=h.m[0],k=kind(h),fp=S.hl!=null?h.m[S.hl]:null;
@@ -989,7 +1001,8 @@ sheet.addEventListener('click',e=>{
   else if(a==='close'&&S.peek!=null){S.peek=null;refresh()}
   else if(a==='close')select(null);
   else if(a==='navswitch'){const t=HH[S.peek];S.peek=null;startNav(t)}
-  else if(a==='tab'){S.tab=b.dataset.t;setBig(S.tab==='paper')}
+  else if(a==='tab'){S.tab=b.dataset.t;setBig(S.tab==='done')}
+  else if(a==='vf'){S.vf=b.dataset.f;renderSheet()}
   else if(a==='navtoggle'){S.navOpen=!S.navOpen;renderSheet()}
   else if(a==='more'){memOpen=!memOpen;renderSheet()}
   else if(a==='dir'){frame([S.me,h.ll],14,19)}
@@ -1015,11 +1028,11 @@ sheet.addEventListener('click',e=>{
     if(n){select(n.i,true);toast(`Opened the nearest household: <b>${esc(n.m[0].n)}</b>`)}else refresh()}
   else if(a==='doorpaper'){S.door.step='paper';renderSheet();sheet.querySelector('[data-a=doorsave]').focus()}
   else if(a==='doorback'){S.door.step='choose';renderSheet()}
-  else if(a==='doorclose'){toast(`<b>${mkName(S.door.m)} marked</b><br>Find it later under Households to enter from paper`);walkOn()}
+  else if(a==='doorclose'){toast(`<b>${mkName(S.door.m)} marked</b><br>Find it later under Visited › On paper`);walkOn()}
   else if(a==='pgfix'){$('pgr').value=b.dataset.s;$('pgt').value=b.dataset.e;pgSync('fix',0);sheet.querySelector('[data-a=doorsave]').focus()}
   else if(a==='doorsave'){
     const m=S.door.m;m.code=S.door.code;
-    toast(`<b>${m.code} · ${fmtT(m.ts)} saved</b><br>Enter the details later from From paper`);walkOn()}
+    toast(`<b>${m.code} · ${fmtT(m.ts)} saved</b><br>Enter the details later from Visited › On paper`);walkOn()}
   else if(a==='open-hh')select(+b.dataset.i,true);
   else if(a==='nav')startNav(h);
   else if(a==='navstop'){S.nav=null;renderSheet()}
@@ -1564,7 +1577,7 @@ $('locate').addEventListener('click',()=>{const z=Math.max(map.getZoom(),17.5);f
 $('hv').addEventListener('click',()=>{S.hv=!S.hv;refresh();toast(S.hv?'Visited households hidden':'Showing visited households')});
 
 $('scan').addEventListener('click',scanModal);
-$('paper').addEventListener('click',()=>{if(S.nav!=null||S.door)return;if(S.sel!=null)select(null);S.tab='paper';setBig(true)});
+$('paper').addEventListener('click',()=>{if(S.nav!=null||S.door)return;if(S.sel!=null)select(null);S.tab='done';S.vf='paper';setBig(true)});
 /* place a missing household: map zooms to you on satellite, a pin stays in the middle, drag the map until it sits on the roof */
 function startPlace(o={}){
   if(S.nav!=null){S.resume=S.nav;S.nav=null}   /* a trip is paused, not lost */
