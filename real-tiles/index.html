@@ -296,7 +296,7 @@ button{cursor:pointer;touch-action:manipulation}
 .rfh h1{line-height:1.15}.rfh h1 small{display:block;font-size:12px;font-weight:400;opacity:.85}
 .rfw{flex:1;display:flex;flex-direction:column;min-height:0;margin:0}
 /* DIGIT app header (as in the Polio, AEFI and Settlement apps): Back link, then a 32px page title */
-.dhd{height:48px;flex:none;display:flex;align-items:center;padding:0 8px 0 12px;background:#f1f3f4}
+.apkhd{height:48px;flex:none;display:flex;align-items:center;padding:0 8px 0 12px;background:#f1f3f4}
 .dback{display:inline-flex;align-items:center;gap:6px;height:40px;border:0;background:none;padding:0 4px;font:400 16px/20px Roboto,sans-serif;color:#0b4b66;cursor:pointer}
 .dtitle{font:700 32px/40px Roboto,sans-serif;color:#0b4b66;margin:2px 0 2px}.dtitle:focus{outline:none}
 .dsub{margin:0 0 12px;font-size:14px;color:#505a5f}
@@ -1403,7 +1403,7 @@ function regModal(pre){
   NF={mk,ll:mk?mk.ll:S.me.slice(),acc:mk?mk.acc:5,atDoor,head:{n:'',s:'',a:'',ph:'',idt:'',idn:''},more:{ph:false,id:false},kids:[],adults:0,older:0};
   regEl.dataset.v='2';
   const sub=atDoor?'Filling in at the door':mk&&mk.code?`From your paper sheet · Code ${mk.code} · ${fmtT(mk.ts)}`:'From your paper sheet';
-  regEl.innerHTML=`<header class="dhd"><button type="button" class="dback" data-n="close"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M7 0v10L0 5z" fill="currentColor"/></svg>Back</button></header>
+  regEl.innerHTML=`<header class="apkhd"><button type="button" class="dback" data-n="close"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M7 0v10L0 5z" fill="currentColor"/></svg>Back</button></header>
   <div class="rfw"><div class="rfb">
     <h1 class="dtitle" id="nftitle" tabindex="-1">Household details</h1><p class="dsub">${sub}</p>
     <section class="card nf-lcard" id="nflcard"><div class="nf-loc"><div class="nf-mini" id="nfmini" aria-hidden="true"></div><div><b>Location saved</b><small>${mk?`Marked at ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Your location now · ± ${NF.acc} m`}</small><span class="nf-ok">${I.chk}${atDoor?'Saved':'No need to be there now'}</span></div></div></section>
