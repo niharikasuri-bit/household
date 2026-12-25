@@ -1671,11 +1671,12 @@ function renderPlace(){
   <p class="pfar" id="pfar" role="status"></p></div>`;
   placeCheck();
 }
-/* pin within 100 m of the worker: Confirm location; past 100 m it turns off */
+/* adding a missing household: pin within 5 m of the worker, otherwise Confirm location turns off */
+const PLACE_MAX=5;
 function placeCheck(){
   const b=sheet.querySelector('[data-a=placeok]'),f=$('pfar');if(!b||!f||!S.place)return;
-  const c=map.getCenter(),d=Math.round(dist([c.lat,c.lng],S.me)),z=d<=NEAR?'near':d<=FAR?'photo':'far';S.place.z=z;
-  b.disabled=z==='far';   /* adding a household needs no photo: only past 100 m is Confirm location off */
+  const c=map.getCenter(),d=Math.round(dist([c.lat,c.lng],S.me)),z=d<=PLACE_MAX?'near':'far';S.place.z=z;
+  b.disabled=z==='far';   /* adding a missing household: the pin must stay within 5 m of the worker */
   f.textContent=z==='far'?`Move the pin closer to where you are · now ${d} m away`:'';
 }
 function placeSave(c,proof){
