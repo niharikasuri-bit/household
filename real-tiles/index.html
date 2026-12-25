@@ -517,11 +517,13 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .wbig b{font-size:28px;line-height:1.1;font-weight:800;color:var(--teal);letter-spacing:.5px}.wbig b.wt{font-size:20px}
 .wbig i{font-style:normal;font-size:13px;color:#505a5f;line-height:1.2}
 .panim{flex:1;min-width:0;height:auto;max-height:84px}
-.panim .pwr{animation:pw 3.2s ease-in-out infinite}
-.panim .pencil{animation:pp 3.2s ease-in-out infinite}
-@keyframes pw{0%,10%{width:0}60%,90%{width:44px}100%{width:0}}
-@keyframes pp{0%,10%{transform:translate(148px,46px)}60%,90%{transform:translate(188px,46px)}100%{transform:translate(148px,46px)}}
-@media(prefers-reduced-motion:reduce){.panim .pwr{animation:none;width:44px}.panim .pencil{animation:none;transform:translate(188px,46px)}}
+.panim .pwr{animation:pw 6.4s ease-in-out infinite}.panim .pwr2{animation:pw2 6.4s ease-in-out infinite}
+.panim .pencil{animation:pp 6.4s ease-in-out infinite}
+/* writes the code, clears it, then writes the time: either one is fine */
+@keyframes pw{0%,5%{width:0}30%,45%{width:44px}50%,100%{width:0}}
+@keyframes pw2{0%,55%{width:0}80%,95%{width:62px}100%{width:0}}
+@keyframes pp{0%,5%{transform:translate(148px,46px)}30%,45%{transform:translate(188px,46px)}50%,55%{transform:translate(148px,46px)}80%,95%{transform:translate(206px,46px)}100%{transform:translate(148px,46px)}}
+@media(prefers-reduced-motion:reduce){.panim .pwr{animation:none;width:44px}.panim .pwr2{animation:none;width:0}.panim .pencil{animation:none;transform:translate(188px,46px)}}
 /* Visited tab filter chips */
 .vfc{display:flex;gap:8px;padding:4px 0 8px}
 .vfb{height:36px;border-radius:18px;border:1.5px solid #b1b4b6;background:#fff;color:var(--ink);font-size:14px;font-weight:500;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
@@ -532,6 +534,7 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 40px)}.toast.act b{white-space:nowrap}
 .tundo{margin-left:auto;border:0;background:none;color:#ffb98f;font-weight:700;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline}
 .pfull{width:100%;height:48px;font-size:16px;border-radius:12px}
+.pfar{margin:6px 0 0;font-size:14px;color:#b91900;min-height:0}.pfar:empty{display:none}
 .nf-lcard{overflow:hidden;max-height:200px;transition:max-height .4s ease,opacity .3s,margin .4s,padding .4s}.nf-lcard.gone{max-height:0;opacity:0;margin:0;padding-top:0;padding-bottom:0;border:0}
 @media(prefers-reduced-motion:reduce){.nf-lcard{transition:none}}
 </style>
@@ -667,7 +670,9 @@ const PAPERANIM=(code,t)=>`<svg class="panim" viewBox="0 0 230 76" aria-hidden="
   <g font-family="Segoe Print,Comic Sans MS,cursive" font-size="12" fill="#363636"><text x="10" y="33">Amina Saide</text><text x="106" y="33">34</text><text x="10" y="53">Ali Saide</text><text x="108" y="53">3</text></g>
   <path d="M128 22q6 0 6 7v5q0 4 5 4q-5 0-5 4v5q0 7-6 7" fill="none" stroke="#C84C0E" stroke-width="1.6" stroke-linecap="round"/>
   <clipPath id="pwc"><rect class="pwr" x="146" y="20" width="0" height="34"/></clipPath>
+  <clipPath id="pwc2"><rect class="pwr2" x="146" y="20" width="0" height="34"/></clipPath>
   <text x="148" y="45" clip-path="url(#pwc)" font-size="22" font-weight="700" fill="#C84C0E" font-family="Segoe Print,Comic Sans MS,cursive">${code}</text>
+  <text x="148" y="44" clip-path="url(#pwc2)" font-size="17" font-weight="700" fill="#C84C0E" font-family="Segoe Print,Comic Sans MS,cursive">${t}</text>
   <g class="pencil"><path d="M0 0l4-13 6 2-4 13z" fill="#ea8d00" stroke="#7a4b00" stroke-width=".7"/><path d="M0 0l1.6-5.2 3 1z" fill="#363636"/></g>
 </svg>`;
 const rowsTxt=m=>m.rowTo&&m.rowTo!==m.row?`rows ${m.row}–${m.rowTo}`:`row ${m.row}`;
@@ -1614,9 +1619,18 @@ function renderPlace(){
   sheet.innerHTML=`<div class="plc"><div class="plt"><h2>Is this where the household is?</h2><button class="ib" data-a="placeno" aria-label="Cancel adding a household">${I.x}</button></div>
   <p class="pcode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" fill="#C84C0E"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg><b id="pcd">${plusCode(c.lat,c.lng)}</b></p>
   <p id="phint">Drag the map to move the pin onto the household’s roof · your location ± ${S.place.acc} m</p>
-  <button class="btn pri pfull" data-a="placeok">Confirm location</button></div>`;
+  <button class="btn pri pfull" data-a="placeok">Confirm location</button>
+  <p class="pfar" id="pfar" role="status"></p></div>`;
+  placeCheck();
 }
-map.on('move',()=>{if(S.place){const e=$('pcd');if(e){const c=map.getCenter();e.textContent=plusCode(c.lat,c.lng)}}});
+/* the pin must stay within 5 m of where the worker stands: past that, Confirm location turns off */
+const PLACE_MAX=5;
+function placeCheck(){
+  const b=sheet.querySelector('[data-a=placeok]'),f=$('pfar');if(!b||!f)return;
+  const c=map.getCenter(),d=Math.round(dist([c.lat,c.lng],S.me)),far=d>PLACE_MAX;
+  b.disabled=far;f.textContent=far?`Move the pin closer to where you are · now ${d} m away`:'';
+}
+map.on('move',()=>{if(S.place){const e=$('pcd');if(e){const c=map.getCenter();e.textContent=plusCode(c.lat,c.lng)}placeCheck()}});
 $('mkh').addEventListener('click',startPlace);
 $('back').addEventListener('click',()=>toast('Back goes to the home screen, outside this prototype'));
 
