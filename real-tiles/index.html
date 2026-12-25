@@ -532,6 +532,8 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 40px)}.toast.act b{white-space:nowrap}
 .tundo{margin-left:auto;border:0;background:none;color:#ffb98f;font-weight:700;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline}
 .pfull{width:100%;height:48px;font-size:16px;border-radius:12px}
+.nf-lcard{overflow:hidden;max-height:200px;transition:max-height .4s ease,opacity .3s,margin .4s,padding .4s}.nf-lcard.gone{max-height:0;opacity:0;margin:0;padding-top:0;padding-bottom:0;border:0}
+@media(prefers-reduced-motion:reduce){.nf-lcard{transition:none}}
 </style>
 </head>
 <body>
@@ -1291,7 +1293,7 @@ function regModal(pre){
   const sub=atDoor?'Filling in at the door':mk&&mk.code?`From your paper sheet · Code ${mk.code} · ${fmtT(mk.ts)}`:'From your paper sheet';
   regEl.innerHTML=`<header class="bar rfh"><button type="button" class="ib" data-n="close" aria-label="Close form">${I.x}</button><h1>New household<small>${sub}</small></h1></header>
   <div class="rfw"><div class="rfb">
-    <section class="card"><div class="nf-loc"><div class="nf-mini" id="nfmini" aria-hidden="true"></div><div><b>Location saved</b><small>${mk?`Marked at ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Your location now · ± ${NF.acc} m`}</small><span class="nf-ok">${I.chk}${atDoor?'Saved':'No need to be there now'}</span></div></div></section>
+    <section class="card nf-lcard" id="nflcard"><div class="nf-loc"><div class="nf-mini" id="nfmini" aria-hidden="true"></div><div><b>Location saved</b><small>${mk?`Marked at ${fmtT(mk.ts)} · ± ${mk.acc} m`:`Your location now · ± ${NF.acc} m`}</small><span class="nf-ok">${I.chk}${atDoor?'Saved':'No need to be there now'}</span></div></div></section>
     <section class="card"><h3>Head of household</h3><div id="nfhd"></div></section>
     <section class="card"><h3>Children under 5 <span class="nf-tag">Get the medicine</span></h3><div id="nfkd"></div>
       <button type="button" class="addm" data-n="addk"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add child under 5</button></section>
@@ -1300,6 +1302,7 @@ function regModal(pre){
   </div><div class="rff nf-foot"><div class="nf-tot" id="nftot"></div><button type="button" class="btn pri" data-n="save">${atDoor?'Save household':'Save'}</button></div></div>`;
   regEl.hidden=false;nfHead();nfKids();nfCounts();
   if(rfMap){rfMap.remove();rfMap=null}
+  clearTimeout(window.nfLocT);window.nfLocT=setTimeout(()=>{const c=$('nflcard');if(c)c.classList.add('gone')},15000);   /* the saved-location card has done its job after 15 s: tuck it away to give the form room */
   rfMap=L.map('nfmini',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,keyboard:false,boxZoom:false}).setView(NF.ll,17);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20}).addTo(rfMap);
   L.circleMarker(NF.ll,{radius:7,color:'#fff',weight:2.5,fillColor:'#C84C0E',fillOpacity:1}).addTo(rfMap);
