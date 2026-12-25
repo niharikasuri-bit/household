@@ -532,7 +532,6 @@ button.navc{width:100%;border:0;background:#fff;text-align:left;font:inherit;col
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 40px)}.toast.act b{white-space:nowrap}
 .tundo{margin-left:auto;border:0;background:none;color:#ffb98f;font-weight:700;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline}
 .pfull{width:100%;height:48px;font-size:16px;border-radius:12px}
-.pfar.pnote{color:#3b4448}
 /* GPS far from the household: a photo of the door as proof, then deliver */
 .acts.two{flex-direction:column;gap:8px}.acts.two .btn{flex:none;width:100%;height:48px;border-radius:12px}
 .navdl .dlb{display:flex;gap:8px}.navdl .dlb .btn{flex:1;min-width:0;width:auto;padding:0 8px;font-size:15px}
@@ -1052,7 +1051,7 @@ sheet.addEventListener('click',e=>{
   else if(a==='uladd'){const u=UL[S.nudge??S.ulSel];S.nudge=null;S.ulSel=null;startPlace({ll:u.ll,ul:u.i})}
   else if(a==='resume'){const t=HH[S.resume];S.resume=null;startNav(t)}
   else if(a==='resumeend'){S.resume=null;refresh()}
-  else if(a==='placeok'){const c=map.getCenter();if(S.place.z==='photo')photoModal([c.lat,c.lng],'Confirm location',p=>placeSave(c,p));else placeSave(c)}
+  else if(a==='placeok')placeSave(map.getCenter());
   else if(a==='dooryes'){S.door.step='choose';renderSheet();sheet.querySelector('[data-a=doorfill]').focus()}
   else if(a==='doorno'){   /* not missed: it's a household already on the map, so drop the mark and open the nearest one */
     MK.splice(MK.indexOf(S.door.m),1);S.door=null;
@@ -1672,13 +1671,12 @@ function renderPlace(){
   <p class="pfar" id="pfar" role="status"></p></div>`;
   placeCheck();
 }
-/* pin within 25 m of the worker: confirm as usual; 25–100 m: take a photo first; past 100 m: Confirm location turns off */
+/* pin within 100 m of the worker: Confirm location; past 100 m it turns off */
 function placeCheck(){
   const b=sheet.querySelector('[data-a=placeok]'),f=$('pfar');if(!b||!f||!S.place)return;
   const c=map.getCenter(),d=Math.round(dist([c.lat,c.lng],S.me)),z=d<=NEAR?'near':d<=FAR?'photo':'far';S.place.z=z;
-  b.disabled=z==='far';b.textContent=z==='photo'?'Take photo and confirm':'Confirm location';
-  f.textContent=z==='far'?`Move the pin closer to where you are · now ${d} m away`:z==='photo'?`Pin is ${d} m from you · take a photo of the household’s door to confirm`:'';
-  f.classList.toggle('pnote',z==='photo');
+  b.disabled=z==='far';   /* adding a household needs no photo: only past 100 m is Confirm location off */
+  f.textContent=z==='far'?`Move the pin closer to where you are · now ${d} m away`:'';
 }
 function placeSave(c,proof){
   const acc=S.place.acc,ul=S.place.ul;endPlace();if(ul!=null)UL[ul].st='added';
